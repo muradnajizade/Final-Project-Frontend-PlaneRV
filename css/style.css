@@ -1531,3 +1531,148 @@ img[src="assets/img/"] {
         display: block;
     }
 }
+
+.nav-link,
+.auth-login,
+.auth-register,
+.lang-toggle {
+    white-space: nowrap;
+}
+
+@media (min-width: 1025px) and (max-width: 1400px) {
+    .navbar-inner {
+        gap: 16px;
+        padding: 0 28px;
+    }
+
+    .nav-menu {
+        gap: 16px;
+    }
+
+    .nav-links {
+        margin-left: 12px;
+        gap: 2px;
+    }
+
+    .nav-link {
+        gap: 8px;
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+
+    .nav-auth {
+        gap: 12px;
+        padding-left: 16px;
+    }
+
+    .lang-toggle {
+        padding: 9px 12px;
+        font-size: 14px;
+    }
+
+    .auth-login {
+        font-size: 14px;
+    }
+
+    .auth-register {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+}
+
+@media (min-width: 1025px) and (max-width: 1200px) {
+    .nav-link > i:not(.chevron) {
+        display: none;
+    }
+
+    .auth-login > i {
+        display: none;
+    }
+
+    .lang-toggle > i:first-child {
+        display: none;
+    }
+}
+
+@media (max-width: 1024px) {
+    .menu-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .nav-menu {
+        position: absolute;
+        top: var(--navbar-height);
+        left: 0;
+        right: 0;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 16px;
+        padding: 16px 24px 24px;
+        background: var(--navy);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        display: none;
+    }
+
+    .nav-menu.open {
+        display: flex;
+    }
+
+    .nav-links {
+        flex-direction: column;
+        align-items: stretch;
+        margin-left: 0;
+    }
+
+    .nav-link {
+        width: 100%;
+    }
+
+    .dropdown-menu {
+        position: static;
+        display: none;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        margin-top: 6px;
+        box-shadow: none;
+    }
+
+    .dropdown.open .dropdown-menu {
+        display: block;
+    }
+
+    .nav-auth {
+        flex-wrap: wrap;
+        gap: 14px;
+        padding-left: 0;
+        padding-top: 16px;
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.25);
+        justify-content: space-between;
+    }
+
+    .lang {
+        width: 100%;
+    }
+
+    .lang-toggle {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .lang-menu {
+        position: static;
+        display: none;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        margin-top: 8px;
+        box-shadow: none;
+    }
+
+    .lang.open .lang-menu {
+        display: block;
+    }
+}
