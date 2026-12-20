@@ -904,6 +904,16 @@ img {
     .voice-hint {
         display: none;
     }
+
+    .voice-hint.has-status {
+        display: flex;
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        bottom: 96px;
+        width: auto;
+        z-index: 30;
+    }
 }
 
 @media (max-width: 600px) {
