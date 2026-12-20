@@ -344,3 +344,60 @@ function startVoiceSearch() {
 }
 
 voiceBtn.addEventListener("click", startVoiceSearch);
+
+const seatGrid = document.getElementById("seatGrid");
+const seatSelected = document.getElementById("seatSelected");
+const seatLetters = ["A", "B", "C", "D", "E", "F"];
+const seatRows = 9;
+const occupiedSeats = ["1A", "1B", "2C", "3D", "3E", "4A", "5B", "5F", "6C", "6D", "7A", "8E", "8F", "9B"];
+let chosenSeat = null;
+
+function selectSeat(event) {
+    const seat = event.currentTarget;
+    if (chosenSeat === seat) {
+        seat.classList.remove("selected");
+        chosenSeat = null;
+        seatSelected.textContent = "None";
+        return;
+    }
+    if (chosenSeat) {
+        chosenSeat.classList.remove("selected");
+    }
+    seat.classList.add("selected");
+    chosenSeat = seat;
+    seatSelected.textContent = seat.dataset.seat;
+}
+
+function createSeat(code) {
+    const seat = document.createElement("button");
+    seat.type = "button";
+    seat.className = "seat";
+    seat.dataset.seat = code;
+    seat.setAttribute("aria-label", "Seat " + code);
+    if (occupiedSeats.includes(code)) {
+        seat.classList.add("occupied");
+        seat.disabled = true;
+    } else {
+        seat.addEventListener("click", selectSeat);
+    }
+    return seat;
+}
+
+function buildSeatMap() {
+    for (let row = 1; row <= seatRows; row++) {
+        const rowElement = document.createElement("div");
+        rowElement.className = "seat-row";
+        for (let i = 0; i < seatLetters.length; i++) {
+            if (i === 3) {
+                const number = document.createElement("span");
+                number.className = "seat-number";
+                number.textContent = row;
+                rowElement.appendChild(number);
+            }
+            rowElement.appendChild(createSeat(row + seatLetters[i]));
+        }
+        seatGrid.appendChild(rowElement);
+    }
+}
+
+buildSeatMap();
