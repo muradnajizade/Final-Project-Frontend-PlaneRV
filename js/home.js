@@ -139,7 +139,6 @@ const voiceBtn = document.getElementById("voiceBtn");
 const voiceBox = document.querySelector(".voice");
 const voiceHint = document.querySelector(".voice-hint");
 const voiceHintText = voiceHint.querySelector("span");
-const defaultHintText = voiceHintText.textContent;
 const passengersSelect = document.getElementById("passengers");
 let hintTimer;
 
@@ -275,7 +274,7 @@ function showHint(message) {
     voiceHintText.textContent = message;
     voiceHint.classList.add("has-status");
     hintTimer = setTimeout(function () {
-        voiceHintText.textContent = defaultHintText;
+        voiceHintText.textContent = t("voice.hint");
         voiceHint.classList.remove("has-status");
     }, 7000);
 }
@@ -300,18 +299,18 @@ function applySpeech(text) {
         filled++;
     }
     if (filled === 0) {
-        showHint('Could not understand: "' + text + '". Try: "Baku to Istanbul tomorrow, 2 passengers"');
+        showHint(t("voice.notUnderstood", { text: text }));
     } else if (fromCity.value === toCity.value) {
-        showHint('Heard: "' + text + '". From and To cannot be the same.');
+        showHint(t("voice.same", { text: text }));
     } else {
-        showHint('Heard: "' + text + '". Check the form and press Search.');
+        showHint(t("voice.heard", { text: text }));
     }
 }
 
 function startVoiceSearch() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        showHint("Voice search is not supported in this browser. Please use Chrome or Edge.");
+        showHint(t("voice.unsupported"));
         return;
     }
     showFlightsTab();
@@ -322,18 +321,18 @@ function startVoiceSearch() {
     recognition.onstart = function () {
         voiceBtn.classList.add("listening");
         voiceBox.classList.add("is-listening");
-        showHint("Listening... speak now");
+        showHint(t("voice.listening"));
     };
     recognition.onresult = function (event) {
         applySpeech(event.results[0][0].transcript);
     };
     recognition.onerror = function (event) {
         if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            showHint("Microphone access is blocked. Allow it in the browser and try again.");
+            showHint(t("voice.blocked"));
         } else if (event.error === "no-speech") {
-            showHint("No speech detected. Please try again.");
+            showHint(t("voice.noSpeech"));
         } else {
-            showHint("Voice search error. Please try again.");
+            showHint(t("voice.error"));
         }
     };
     recognition.onend = function () {

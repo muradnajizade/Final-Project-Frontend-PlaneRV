@@ -32,25 +32,6 @@ const tabHelp = document.getElementById("tabHelp");
 const tabMessage = document.getElementById("tabMessage");
 const supportSuccess = document.getElementById("supportSuccess");
 
-const supportAnswers = {
-    baggage: {
-        question: "What is the baggage allowance?",
-        answer: "Economy tickets include one 23 kg checked bag and one 8 kg cabin bag. Extra baggage can be added from Manage Booking."
-    },
-    cancel: {
-        question: "Can I cancel my booking?",
-        answer: "Yes. Open My Trips, choose your booking and press Cancel booking. Refund rules depend on your fare."
-    },
-    change: {
-        question: "How can I change my flight?",
-        answer: "Go to Manage Booking, enter your PNR and last name, then pick a new date or flight."
-    },
-    payment: {
-        question: "Is the payment secure?",
-        answer: "Yes. All payments are encrypted and your card details are never stored on our servers."
-    }
-};
-
 function toggleSupport() {
     support.classList.toggle("open");
 }
@@ -72,9 +53,9 @@ function askQuestion(event) {
     if (!chip) {
         return;
     }
-    const item = supportAnswers[chip.dataset.question];
-    addBubble(item.question, "user");
-    addBubble(item.answer, "bot").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const key = chip.dataset.question;
+    addBubble(t("support.q." + key), "user");
+    addBubble(t("support.a." + key), "bot").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 function switchSupportTab(event) {

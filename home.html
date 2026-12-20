@@ -18,7 +18,7 @@
                 <span class="preloader-bar"></span>
                 <img src="assets/img/plane.png" alt="" class="preloader-plane">
             </div>
-            <p class="preloader-text">Preparing your journey...</p>
+            <p class="preloader-text" data-i18n="preloader.text">Preparing your journey...</p>
         </div>
     </div>
 
@@ -37,40 +37,67 @@
                     <li>
                         <a href="home.html" class="nav-link active">
                             <i class="fa-solid fa-house"></i>
-                            <span>Home</span>
+                            <span data-i18n="nav.home">Home</span>
                         </a>
                     </li>
                     <li class="dropdown" id="flightsDropdown">
                         <button type="button" class="nav-link dropdown-toggle" id="flightsToggle">
                             <i class="fa-solid fa-plane"></i>
-                            <span>Flights</span>
+                            <span data-i18n="nav.flights">Flights</span>
                             <i class="fa-solid fa-chevron-down chevron"></i>
                         </button>
                         <ul class="dropdown-menu">
-                            <li><a href="flights.html">Search Flights</a></li>
-                            <li><a href="manage-booking.html">Manage Booking</a></li>
+                            <li><a href="flights.html" data-i18n="nav.searchFlights">Search Flights</a></li>
+                            <li><a href="manage-booking.html" data-i18n="nav.manageBooking">Manage Booking</a></li>
                         </ul>
                     </li>
                     <li>
                         <a href="my-trips.html" class="nav-link">
                             <i class="fa-solid fa-suitcase"></i>
-                            <span>My Trips</span>
+                            <span data-i18n="nav.myTrips">My Trips</span>
                         </a>
                     </li>
                     <li>
                         <a href="about.html" class="nav-link">
                             <i class="fa-solid fa-circle-info"></i>
-                            <span>About</span>
+                            <span data-i18n="nav.about">About</span>
                         </a>
                     </li>
                 </ul>
 
                 <div class="nav-auth">
+                    <div class="lang" id="langSwitcher">
+                        <button type="button" class="lang-toggle" id="langToggle">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="langCurrent">English</span>
+                            <i class="fa-solid fa-chevron-down chevron"></i>
+                        </button>
+                        <ul class="lang-menu">
+                            <li>
+                                <button type="button" class="lang-option" data-lang="az">
+                                    <img src="assets/img/" alt="Azərbaycan" class="lang-flag">
+                                    <span>Azərbaycan</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="lang-option" data-lang="en">
+                                    <img src="assets/img/" alt="English" class="lang-flag">
+                                    <span>English</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="lang-option" data-lang="ru">
+                                    <img src="assets/img/" alt="Русский" class="lang-flag">
+                                    <span>Русский</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
                     <a href="login.html" class="auth-login">
                         <i class="fa-solid fa-user"></i>
-                        <span>Login</span>
+                        <span data-i18n="nav.login">Login</span>
                     </a>
-                    <a href="register.html" class="auth-register">Register</a>
+                    <a href="register.html" class="auth-register" data-i18n="nav.register">Register</a>
                 </div>
             </nav>
         </div>
@@ -84,10 +111,10 @@
             <div class="container hero-content">
                 <span class="hero-badge">
                     <i class="fa-solid fa-plane"></i>
-                    Your Journey Starts Here
+                    <span data-i18n="hero.badge">Your Journey Starts Here</span>
                 </span>
-                <h1 class="hero-title">Explore The World<br>With <span>JetWay</span>.</h1>
-                <p class="hero-text">Find your flight. Choose your seat. Enjoy your journey.</p>
+                <h1 class="hero-title" data-i18n-html="hero.title">Explore The World<br>With <span>JetWay</span>.</h1>
+                <p class="hero-text" data-i18n="hero.text">Find your flight. Choose your seat. Enjoy your journey.</p>
             </div>
         </section>
 
@@ -97,16 +124,16 @@
                 <div class="search-tabs">
                     <button type="button" class="search-tab active" id="tabFlights">
                         <i class="fa-solid fa-plane"></i>
-                        <span>Search Flights</span>
+                        <span data-i18n="search.button">Search Flights</span>
                     </button>
                     <button type="button" class="search-tab" id="tabManage">
                         <i class="fa-solid fa-suitcase"></i>
-                        <span>Manage Booking</span>
+                        <span data-i18n="nav.manageBooking">Manage Booking</span>
                     </button>
                 </div>
                 <form class="search-card" id="searchForm" action="flights.html" method="get">
                     <div class="field">
-                        <label for="fromCity">From</label>
+                        <label for="fromCity" data-i18n="search.from">From</label>
                         <div class="field-control">
                             <i class="fa-solid fa-plane-departure"></i>
                             <select id="fromCity" name="from">
@@ -129,7 +156,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="toCity">To</label>
+                        <label for="toCity" data-i18n="search.to">To</label>
                         <div class="field-control">
                             <i class="fa-solid fa-plane-arrival"></i>
                             <select id="toCity" name="to">
@@ -152,7 +179,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="departDate">Departure Date</label>
+                        <label for="departDate" data-i18n="search.date">Departure Date</label>
                         <div class="field-control">
                             <i class="fa-regular fa-calendar"></i>
                             <input type="date" id="departDate" name="date" required>
@@ -160,7 +187,7 @@
                     </div>
 
                     <div class="field">
-                        <label for="passengers">Passengers</label>
+                        <label for="passengers" data-i18n="search.passengers">Passengers</label>
                         <div class="field-control">
                             <i class="fa-solid fa-user-group"></i>
                             <select id="passengers" name="passengers">
@@ -180,42 +207,42 @@
 
                     <button type="submit" class="search-btn">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Search Flights</span>
+                        <span data-i18n="search.button">Search Flights</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
 
                     <div class="voice">
-                        <span class="voice-tooltip">Click to speak</span>
+                        <span class="voice-tooltip" data-i18n="voice.tooltip">Click to speak</span>
                         <button type="button" class="voice-btn" id="voiceBtn" aria-label="Voice search">
                             <i class="fa-solid fa-microphone"></i>
                         </button>
                         <div class="voice-hint">
                             <i class="fa-solid fa-wave-square"></i>
-                            <span>Say: "Baku to Istanbul tomorrow, 2 passengers"</span>
+                            <span data-i18n="voice.hint">Say: "Baku to Istanbul tomorrow, 2 passengers"</span>
                         </div>
                     </div>
                 </form>
 
                 <form class="search-card hidden" id="manageForm">
                     <div class="field">
-                        <label for="bookingCode">Booking Code (PNR)</label>
+                        <label for="bookingCode" data-i18n="manage.code">Booking Code (PNR)</label>
                         <div class="field-control">
                             <i class="fa-solid fa-ticket"></i>
-                            <input type="text" id="bookingCode" name="code" placeholder="e.g. JW4K9P" maxlength="6" required>
+                            <input type="text" id="bookingCode" name="code" placeholder="e.g. JW4K9P" data-i18n-placeholder="manage.codePlaceholder" maxlength="6" required>
                         </div>
                     </div>
 
                     <div class="field">
-                        <label for="lastName">Last Name</label>
+                        <label for="lastName" data-i18n="manage.lastName">Last Name</label>
                         <div class="field-control">
                             <i class="fa-solid fa-user"></i>
-                            <input type="text" id="lastName" name="lastName" placeholder="As on your booking" required>
+                            <input type="text" id="lastName" name="lastName" placeholder="As on your booking" data-i18n-placeholder="manage.lastNamePlaceholder" required>
                         </div>
                     </div>
 
                     <button type="submit" class="search-btn">
                         <i class="fa-solid fa-magnifying-glass"></i>
-                        <span>Find Booking</span>
+                        <span data-i18n="manage.button">Find Booking</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </form>
@@ -225,7 +252,7 @@
         <section class="destinations">
             <div class="container">
                 <div class="section-head">
-                    <h2 class="section-title">Popular Destinations</h2>
+                    <h2 class="section-title" data-i18n="destinations.title">Popular Destinations</h2>
                     <div class="slider-arrows">
                         <button type="button" class="slider-arrow" id="destPrev" aria-label="Previous destinations">
                             <i class="fa-solid fa-chevron-left"></i>
@@ -243,10 +270,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Istanbul</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Türkiye</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Türkiye</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$299</strong>
                                 </div>
                             </div>
@@ -257,10 +284,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Dubai</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>UAE</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>UAE</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$499</strong>
                                 </div>
                             </div>
@@ -271,10 +298,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>London</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>UK</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>UK</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$599</strong>
                                 </div>
                             </div>
@@ -285,10 +312,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Tbilisi</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Georgia</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Georgia</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$349</strong>
                                 </div>
                             </div>
@@ -299,10 +326,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Paris</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>France</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>France</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$449</strong>
                                 </div>
                             </div>
@@ -313,10 +340,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Rome</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Italy</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Italy</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$429</strong>
                                 </div>
                             </div>
@@ -327,10 +354,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Moscow</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Russia</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Russia</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$399</strong>
                                 </div>
                             </div>
@@ -341,10 +368,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>New York</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>USA</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>USA</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$899</strong>
                                 </div>
                             </div>
@@ -355,10 +382,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Antalya</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Türkiye</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Türkiye</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$199</strong>
                                 </div>
                             </div>
@@ -369,10 +396,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Berlin</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Germany</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Germany</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$549</strong>
                                 </div>
                             </div>
@@ -383,10 +410,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Almaty</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Kazakhstan</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Kazakhstan</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$329</strong>
                                 </div>
                             </div>
@@ -397,10 +424,10 @@
                             <div class="destination-info">
                                 <div>
                                     <h3>Doha</h3>
-                                    <p><i class="fa-solid fa-location-dot"></i>Qatar</p>
+                                    <p><i class="fa-solid fa-location-dot"></i><span>Qatar</span></p>
                                 </div>
                                 <div class="destination-price">
-                                    <small>From</small>
+                                    <small data-i18n="destinations.from">From</small>
                                     <strong>$429</strong>
                                 </div>
                             </div>
@@ -412,7 +439,7 @@
         <section class="offers">
             <div class="container">
                 <div class="block-head">
-                    <h2 class="block-title">Special Offers</h2>
+                    <h2 class="block-title" data-i18n="offers.title">Special Offers</h2>
                 </div>
                 <div class="offers-grid">
                     <article class="offer">
@@ -420,9 +447,9 @@
                             <img src="assets/img/Offer 1 image.webp" alt="Early booking offer">
                         </div>
                         <div class="offer-text">
-                            <h3>Save up to 20% when you book early</h3>
-                            <p>Book your flight at least 30 days in advance and get a special fare on selected routes. Available for all JetWay partner airlines.</p>
-                            <a href="#" class="learn-more">Learn more</a>
+                            <h3 data-i18n="offers.one.title">Save up to 20% when you book early</h3>
+                            <p data-i18n="offers.one.text">Book your flight at least 30 days in advance and get a special fare on selected routes. Available for all JetWay partner airlines.</p>
+                            <a href="#" class="learn-more" data-i18n="common.learnMore">Learn more</a>
                         </div>
                     </article>
                     <article class="offer">
@@ -430,9 +457,9 @@
                             <img src="assets/img/Offer 2 image.webp" alt="Group travel offer">
                         </div>
                         <div class="offer-text">
-                            <h3>Travel together and pay less</h3>
-                            <p>Booking for four or more passengers? Enjoy group discounts on the most popular routes, including Istanbul, Dubai and London.</p>
-                            <a href="#" class="learn-more">Learn more</a>
+                            <h3 data-i18n="offers.two.title">Travel together and pay less</h3>
+                            <p data-i18n="offers.two.text">Booking for four or more passengers? Enjoy group discounts on the most popular routes, including Istanbul, Dubai and London.</p>
+                            <a href="#" class="learn-more" data-i18n="common.learnMore">Learn more</a>
                         </div>
                     </article>
                 </div>
@@ -441,7 +468,7 @@
         <section class="useful">
             <div class="container">
                 <div class="block-head">
-                    <h2 class="block-title">Useful Links</h2>
+                    <h2 class="block-title" data-i18n="useful.title">Useful Links</h2>
                 </div>
                 <div class="useful-grid">
                     <article class="useful-card">
@@ -449,9 +476,9 @@
                             <img src="assets/img/Voice image.webp" alt="Voice Search">
                         </div>
                         <div class="useful-text">
-                            <h3>Voice Search</h3>
-                            <p>Just say where you want to fly. JetWay understands your request and fills in the search form for you.</p>
-                            <a href="#" class="learn-more">Learn more</a>
+                            <h3 data-i18n="useful.voice.title">Voice Search</h3>
+                            <p data-i18n="useful.voice.text">Just say where you want to fly. JetWay understands your request and fills in the search form for you.</p>
+                            <a href="#" class="learn-more" data-i18n="common.learnMore">Learn more</a>
                         </div>
                     </article>
                     <article class="useful-card">
@@ -459,9 +486,9 @@
                             <img src="assets/img/Seat image.webp" alt="Choose Your Seat">
                         </div>
                         <div class="useful-text">
-                            <h3>Choose Your Seat</h3>
-                            <p>Pick your favourite seat on an interactive seat map and see the price of every seat before you book.</p>
-                            <a href="#" class="learn-more">Learn more</a>
+                            <h3 data-i18n="useful.seat.title">Choose Your Seat</h3>
+                            <p data-i18n="useful.seat.text">Pick your favourite seat on an interactive seat map and see the price of every seat before you book.</p>
+                            <a href="#" class="learn-more" data-i18n="common.learnMore">Learn more</a>
                         </div>
                     </article>
                     <article class="useful-card">
@@ -469,9 +496,9 @@
                             <img src="assets/img/QR image.webp" alt="Manage Booking">
                         </div>
                         <div class="useful-text">
-                            <h3>Manage Booking</h3>
-                            <p>Find your booking with your reservation code, review your trip details and manage your journey.</p>
-                            <a href="#" class="learn-more">Learn more</a>
+                            <h3 data-i18n="useful.manage.title">Manage Booking</h3>
+                            <p data-i18n="useful.manage.text">Find your booking with your reservation code, review your trip details and manage your journey.</p>
+                            <a href="#" class="learn-more" data-i18n="common.learnMore">Learn more</a>
                         </div>
                     </article>
                 </div>
@@ -484,7 +511,7 @@
             <div class="footer-grid">
                 <div class="footer-about">
                     <a href="home.html"><img src="assets/img/logo.png" alt="JetWay" class="footer-logo"></a>
-                    <p>Search, compare and book flights with ease. Choose your seat and travel with confidence.</p>
+                    <p data-i18n="footer.about">Search, compare and book flights with ease. Choose your seat and travel with confidence.</p>
                     <div class="footer-social">
                         <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
                         <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
@@ -493,34 +520,34 @@
                     </div>
                 </div>
                 <div class="footer-column">
-                    <h4>Flights</h4>
+                    <h4 data-i18n="nav.flights">Flights</h4>
                     <ul>
-                        <li><a href="home.html">Search Flights</a></li>
-                        <li><a href="#">Manage Booking</a></li>
-                        <li><a href="#">My Trips</a></li>
+                        <li><a href="home.html" data-i18n="nav.searchFlights">Search Flights</a></li>
+                        <li><a href="#" data-i18n="nav.manageBooking">Manage Booking</a></li>
+                        <li><a href="#" data-i18n="nav.myTrips">My Trips</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
-                    <h4>Company</h4>
+                    <h4 data-i18n="footer.company">Company</h4>
                     <ul>
-                        <li><a href="#">About Us</a></li>
-                        <li><a href="#">Contact</a></li>
+                        <li><a href="#" data-i18n="footer.aboutUs">About Us</a></li>
+                        <li><a href="#" data-i18n="footer.contact">Contact</a></li>
                     </ul>
                 </div>
                 <div class="footer-column">
-                    <h4>Support</h4>
+                    <h4 data-i18n="footer.support">Support</h4>
                     <ul>
-                        <li><a href="#">Help Center</a></li>
-                        <li><a href="#">Baggage Rules</a></li>
-                        <li><a href="#">Cancellation Policy</a></li>
+                        <li><a href="#" data-i18n="footer.help">Help Center</a></li>
+                        <li><a href="#" data-i18n="footer.baggage">Baggage Rules</a></li>
+                        <li><a href="#" data-i18n="footer.cancellation">Cancellation Policy</a></li>
                     </ul>
                 </div>
             </div>
             <div class="footer-bottom">
-                <p>&copy; 2026 JetWay. All rights reserved.</p>
+                <p data-i18n="footer.rights">&copy; 2026 JetWay. All rights reserved.</p>
                 <div class="footer-legal">
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Terms of Service</a>
+                    <a href="#" data-i18n="footer.privacy">Privacy Policy</a>
+                    <a href="#" data-i18n="footer.terms">Terms of Service</a>
                 </div>
             </div>
         </div>
@@ -532,8 +559,8 @@
                 <div class="support-title">
                     <span class="support-avatar"><i class="fa-solid fa-headset"></i></span>
                     <div>
-                        <strong>JetWay Support</strong>
-                        <small>We usually reply in a few minutes</small>
+                        <strong data-i18n="support.title">JetWay Support</strong>
+                        <small data-i18n="support.subtitle">We usually reply in a few minutes</small>
                     </div>
                 </div>
                 <button type="button" class="support-close" id="supportClose" aria-label="Close support">
@@ -542,30 +569,30 @@
             </div>
 
             <div class="support-tabs">
-                <button type="button" class="support-tab active" data-tab="help">Quick help</button>
-                <button type="button" class="support-tab" data-tab="message">Message us</button>
+                <button type="button" class="support-tab active" data-tab="help" data-i18n="support.tabHelp">Quick help</button>
+                <button type="button" class="support-tab" data-tab="message" data-i18n="support.tabMessage">Message us</button>
             </div>
 
             <div class="support-body" id="tabHelp">
-                <div class="bubble bubble-bot">Hi! How can we help you today?</div>
+                <div class="bubble bubble-bot" data-i18n="support.greeting">Hi! How can we help you today?</div>
                 <div class="support-chat" id="supportChat"></div>
                 <div class="support-questions" id="supportQuestions">
-                    <button type="button" class="question-chip" data-question="baggage">What is the baggage allowance?</button>
-                    <button type="button" class="question-chip" data-question="cancel">Can I cancel my booking?</button>
-                    <button type="button" class="question-chip" data-question="change">How can I change my flight?</button>
-                    <button type="button" class="question-chip" data-question="payment">Is the payment secure?</button>
+                    <button type="button" class="question-chip" data-question="baggage" data-i18n="support.q.baggage">What is the baggage allowance?</button>
+                    <button type="button" class="question-chip" data-question="cancel" data-i18n="support.q.cancel">Can I cancel my booking?</button>
+                    <button type="button" class="question-chip" data-question="change" data-i18n="support.q.change">How can I change my flight?</button>
+                    <button type="button" class="question-chip" data-question="payment" data-i18n="support.q.payment">Is the payment secure?</button>
                 </div>
             </div>
 
             <form class="support-body support-form hidden" id="tabMessage">
-                <label for="supportName">Name</label>
-                <input type="text" id="supportName" placeholder="Your name" required>
-                <label for="supportEmail">Email</label>
+                <label for="supportName" data-i18n="support.name">Name</label>
+                <input type="text" id="supportName" placeholder="Your name" data-i18n-placeholder="support.namePlaceholder" required>
+                <label for="supportEmail" data-i18n="support.email">Email</label>
                 <input type="email" id="supportEmail" placeholder="you@example.com" required>
-                <label for="supportText">Message</label>
-                <textarea id="supportText" rows="4" placeholder="How can we help?" required></textarea>
-                <button type="submit" class="support-send">Send message</button>
-                <p class="support-success hidden" id="supportSuccess">Thank you! Your message has been sent.</p>
+                <label for="supportText" data-i18n="support.message">Message</label>
+                <textarea id="supportText" rows="4" placeholder="How can we help?" data-i18n-placeholder="support.messagePlaceholder" required></textarea>
+                <button type="submit" class="support-send" data-i18n="support.send">Send message</button>
+                <p class="support-success hidden" id="supportSuccess" data-i18n="support.success">Thank you! Your message has been sent.</p>
             </form>
         </div>
 
@@ -574,6 +601,7 @@
         </button>
     </div>
 
+    <script src="js/lang.js"></script>
     <script src="js/main.js"></script>
     <script src="js/home.js"></script>
 </body>
