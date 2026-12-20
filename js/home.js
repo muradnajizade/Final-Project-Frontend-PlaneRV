@@ -108,3 +108,29 @@ startAutoSlide();
 destinationCards.forEach(function (card) {
     card.addEventListener("click", chooseDestination);
 });
+
+const tabFlights = document.getElementById("tabFlights");
+const tabManage = document.getElementById("tabManage");
+const manageForm = document.getElementById("manageForm");
+
+function showFlightsTab() {
+    tabFlights.classList.add("active");
+    tabManage.classList.remove("active");
+    searchForm.classList.remove("hidden");
+    manageForm.classList.add("hidden");
+}
+
+function showManageTab() {
+    tabManage.classList.add("active");
+    tabFlights.classList.remove("active");
+    manageForm.classList.remove("hidden");
+    searchForm.classList.add("hidden");
+}
+
+function submitManageForm(event) {
+    event.preventDefault();
+}
+
+tabFlights.addEventListener("click", showFlightsTab);
+tabManage.addEventListener("click", showManageTab);
+manageForm.addEventListener("submit", submitManageForm);
