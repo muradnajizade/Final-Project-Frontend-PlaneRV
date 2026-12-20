@@ -835,6 +835,12 @@ img {
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+
+.voice.is-listening .voice-tooltip {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .voice-tooltip::after {

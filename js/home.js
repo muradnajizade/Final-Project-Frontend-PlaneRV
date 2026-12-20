@@ -136,6 +136,7 @@ tabManage.addEventListener("click", showManageTab);
 manageForm.addEventListener("submit", submitManageForm);
 
 const voiceBtn = document.getElementById("voiceBtn");
+const voiceBox = document.querySelector(".voice");
 const voiceHint = document.querySelector(".voice-hint");
 const voiceHintText = voiceHint.querySelector("span");
 const defaultHintText = voiceHintText.textContent;
@@ -320,6 +321,7 @@ function startVoiceSearch() {
     recognition.maxAlternatives = 1;
     recognition.onstart = function () {
         voiceBtn.classList.add("listening");
+        voiceBox.classList.add("is-listening");
         showHint("Listening... speak now");
     };
     recognition.onresult = function (event) {
@@ -336,6 +338,7 @@ function startVoiceSearch() {
     };
     recognition.onend = function () {
         voiceBtn.classList.remove("listening");
+        voiceBox.classList.remove("is-listening");
     };
     recognition.start();
 }
