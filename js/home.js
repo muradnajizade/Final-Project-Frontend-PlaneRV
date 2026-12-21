@@ -262,7 +262,7 @@ const countryLabels = {
 const langSwitcher = document.getElementById("langSwitcher");
 const langToggle = document.getElementById("langToggle");
 const langCurrent = document.getElementById("langCurrent");
-const langOptions = document.querySelectorAll(".lang-option");
+const langOptions = document.querySelectorAll(".lang-option[data-lang]");
 
 let currentLang = loadLanguage();
 
@@ -342,6 +342,7 @@ function applyLanguage(lang) {
 
 function toggleLangMenu(event) {
     event.stopPropagation();
+    currencySwitcher.classList.remove("open");
     langSwitcher.classList.toggle("open");
 }
 
@@ -360,6 +361,79 @@ langToggle.addEventListener("click", toggleLangMenu);
 document.addEventListener("click", closeLangMenu);
 langOptions.forEach(function (option) {
     option.addEventListener("click", chooseLanguage);
+});
+
+const currencies = {
+    AZN: { symbol: "₼", rate: 1 },
+    USD: { symbol: "$", rate: 0.59 },
+    EUR: { symbol: "€", rate: 0.51 },
+    RUB: { symbol: "₽", rate: 47 },
+    TRY: { symbol: "₺", rate: 25 }
+};
+
+const currencySwitcher = document.getElementById("currencySwitcher");
+const currencyToggle = document.getElementById("currencyToggle");
+const currencyCurrent = document.getElementById("currencyCurrent");
+const currencyOptions = document.querySelectorAll(".currency-option");
+
+let currentCurrency = loadCurrency();
+
+function loadCurrency() {
+    try {
+        const saved = localStorage.getItem("jetwayCurrency");
+        if (saved && currencies[saved]) {
+            return saved;
+        }
+    } catch (error) {
+        return "AZN";
+    }
+    return "AZN";
+}
+
+function saveCurrency(code) {
+    try {
+        localStorage.setItem("jetwayCurrency", code);
+    } catch (error) {
+        return;
+    }
+}
+
+function formatPrice(amount) {
+    const currency = currencies[currentCurrency];
+    return currency.symbol + " " + Math.round(amount * currency.rate).toLocaleString("en-US");
+}
+
+function applyCurrency(code) {
+    currentCurrency = code;
+    saveCurrency(code);
+    currencyCurrent.textContent = currencies[code].symbol + " " + code;
+    currencyOptions.forEach(function (option) {
+        option.classList.toggle("active", option.dataset.currency === code);
+    });
+    renderPrices();
+}
+
+function toggleCurrencyMenu(event) {
+    event.stopPropagation();
+    langSwitcher.classList.remove("open");
+    currencySwitcher.classList.toggle("open");
+}
+
+function closeCurrencyMenu(event) {
+    if (!currencySwitcher.contains(event.target)) {
+        currencySwitcher.classList.remove("open");
+    }
+}
+
+function chooseCurrency(event) {
+    applyCurrency(event.currentTarget.dataset.currency);
+    currencySwitcher.classList.remove("open");
+}
+
+currencyToggle.addEventListener("click", toggleCurrencyMenu);
+document.addEventListener("click", closeCurrencyMenu);
+currencyOptions.forEach(function (option) {
+    option.addEventListener("click", chooseCurrency);
 });
 
 applyLanguage(currentLang);
@@ -811,3 +885,117 @@ function startVoiceSearch() {
 }
 
 voiceBtn.addEventListener("click", startVoiceSearch);
+
+const airports = {
+    GYD: { lat: 40.4675, lon: 50.0467, tz: 4 },
+    IST: { lat: 41.2753, lon: 28.7519, tz: 3 },
+    DXB: { lat: 25.2532, lon: 55.3657, tz: 4 },
+    LHR: { lat: 51.47, lon: -0.4543, tz: 0 },
+    TBS: { lat: 41.6692, lon: 44.9547, tz: 4 },
+    CDG: { lat: 49.0097, lon: 2.5479, tz: 1 },
+    FCO: { lat: 41.8003, lon: 12.2389, tz: 1 },
+    SVO: { lat: 55.9726, lon: 37.4146, tz: 3 },
+    JFK: { lat: 40.6413, lon: -73.7781, tz: -5 },
+    AYT: { lat: 36.8987, lon: 30.8005, tz: 3 },
+    BER: { lat: 52.3667, lon: 13.5033, tz: 1 },
+    ALA: { lat: 43.3521, lon: 77.0405, tz: 5 },
+    DOH: { lat: 25.2731, lon: 51.6081, tz: 3 }
+};
+
+const airlines = [
+    { name: "JetWay Air", code: "JW", factor: 1.1 },
+    { name: "Caspian Wings", code: "CW", factor: 0.95 },
+    { name: "Silk Road Airways", code: "SR", factor: 1.0 },
+    { name: "Anatolia Jet", code: "AJ", factor: 0.9 },
+    { name: "Gulf Stream Air", code: "GS", factor: 1.2 },
+    { name: "Nordic Sky", code: "NS", factor: 1.05 }
+];
+
+const hubCodes = ["IST", "DXB", "DOH", "TBS"];
+function createRandom(text) {
+    let seed = 0;
+    for (let i = 0; i < text.length; i++) {
+        seed = (seed * 31 + text.charCodeAt(i)) >>> 0;
+    }
+    return function () {
+        seed = (seed + 0x6D2B79F5) >>> 0;
+        let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function distanceKm(first, second) {
+    const radius = 6371;
+    const toRad = Math.PI / 180;
+    const dLat = (second.lat - first.lat) * toRad;
+    const dLon = (second.lon - first.lon) * toRad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(first.lat * toRad) * Math.cos(second.lat * toRad) * Math.sin(dLon / 2) ** 2;
+    return 2 * radius * Math.asin(Math.sqrt(a));
+}
+
+function buildFlights(from, to, date) {
+    if (from === to) {
+        return [];
+    }
+    const random = createRandom(from + to + date);
+    const distance = distanceKm(airports[from], airports[to]);
+    const directMinutes = Math.round((distance / 820 * 60 + 40) / 5) * 5;
+    const hubs = hubCodes.filter(function (code) {
+        return code !== from && code !== to;
+    });
+    const result = [];
+
+    for (let index = 0; index < 7; index++) {
+        const airline = airlines[Math.floor(random() * airlines.length)];
+        const hasStop = random() > 0.65;
+        const hub = hubs[Math.floor(random() * hubs.length)];
+        let duration = directMinutes + Math.floor(random() * 3) * 5;
+        if (hasStop) {
+            duration = Math.round((directMinutes * 1.2 + 70 + Math.floor(random() * 7) * 15) / 5) * 5;
+        }
+        const depMinutes = 300 + Math.floor(random() * 216) * 5;
+        const arrivalTotal = depMinutes + duration + (airports[to].tz - airports[from].tz) * 60;
+        const basePrice = (35 + distance * 0.075) * airline.factor * (hasStop ? 0.85 : 1) * (0.9 + random() * 0.25);
+
+        result.push({
+            airline: airline,
+            number: airline.code + " " + (100 + Math.floor(random() * 900)),
+            from: from,
+            to: to,
+            depMinutes: depMinutes,
+            arrMinutes: ((arrivalTotal % 1440) + 1440) % 1440,
+            dayShift: Math.floor(arrivalTotal / 1440),
+            duration: duration,
+            stops: hasStop ? 1 : 0,
+            via: hasStop ? hub : "",
+            price: Math.round(basePrice)
+        });
+    }
+
+    return result.sort(function (a, b) {
+        return a.depMinutes - b.depMinutes;
+    });
+}
+
+function getCheapestPrice(from, to) {
+    let lowest = Infinity;
+    for (let i = 0; i < 7; i++) {
+        const day = new Date();
+        day.setDate(day.getDate() + i);
+        buildFlights(from, to, formatDate(day)).forEach(function (flight) {
+            if (flight.price < lowest) {
+                lowest = flight.price;
+            }
+        });
+    }
+    return lowest;
+}
+
+function renderPrices() {
+    destinationCards.forEach(function (card) {
+        card.querySelector(".destination-price strong").textContent = formatPrice(getCheapestPrice("GYD", card.dataset.code));
+    });
+}
+
+applyCurrency(currentCurrency);

@@ -202,7 +202,7 @@ const cityLabels = {
 const langSwitcher = document.getElementById("langSwitcher");
 const langToggle = document.getElementById("langToggle");
 const langCurrent = document.getElementById("langCurrent");
-const langOptions = document.querySelectorAll(".lang-option");
+const langOptions = document.querySelectorAll(".lang-option[data-lang]");
 
 let currentLang = loadLanguage();
 
@@ -268,6 +268,7 @@ function applyLanguage(lang) {
 
 function toggleLangMenu(event) {
     event.stopPropagation();
+    currencySwitcher.classList.remove("open");
     langSwitcher.classList.toggle("open");
 }
 
@@ -286,6 +287,79 @@ langToggle.addEventListener("click", toggleLangMenu);
 document.addEventListener("click", closeLangMenu);
 langOptions.forEach(function (option) {
     option.addEventListener("click", chooseLanguage);
+});
+
+const currencies = {
+    AZN: { symbol: "₼", rate: 1 },
+    USD: { symbol: "$", rate: 0.59 },
+    EUR: { symbol: "€", rate: 0.51 },
+    RUB: { symbol: "₽", rate: 47 },
+    TRY: { symbol: "₺", rate: 25 }
+};
+
+const currencySwitcher = document.getElementById("currencySwitcher");
+const currencyToggle = document.getElementById("currencyToggle");
+const currencyCurrent = document.getElementById("currencyCurrent");
+const currencyOptions = document.querySelectorAll(".currency-option");
+
+let currentCurrency = loadCurrency();
+
+function loadCurrency() {
+    try {
+        const saved = localStorage.getItem("jetwayCurrency");
+        if (saved && currencies[saved]) {
+            return saved;
+        }
+    } catch (error) {
+        return "AZN";
+    }
+    return "AZN";
+}
+
+function saveCurrency(code) {
+    try {
+        localStorage.setItem("jetwayCurrency", code);
+    } catch (error) {
+        return;
+    }
+}
+
+function formatPrice(amount) {
+    const currency = currencies[currentCurrency];
+    return currency.symbol + " " + Math.round(amount * currency.rate).toLocaleString("en-US");
+}
+
+function applyCurrency(code) {
+    currentCurrency = code;
+    saveCurrency(code);
+    currencyCurrent.textContent = currencies[code].symbol + " " + code;
+    currencyOptions.forEach(function (option) {
+        option.classList.toggle("active", option.dataset.currency === code);
+    });
+    renderPrices();
+}
+
+function toggleCurrencyMenu(event) {
+    event.stopPropagation();
+    langSwitcher.classList.remove("open");
+    currencySwitcher.classList.toggle("open");
+}
+
+function closeCurrencyMenu(event) {
+    if (!currencySwitcher.contains(event.target)) {
+        currencySwitcher.classList.remove("open");
+    }
+}
+
+function chooseCurrency(event) {
+    applyCurrency(event.currentTarget.dataset.currency);
+    currencySwitcher.classList.remove("open");
+}
+
+currencyToggle.addEventListener("click", toggleCurrencyMenu);
+document.addEventListener("click", closeCurrencyMenu);
+currencyOptions.forEach(function (option) {
+    option.addEventListener("click", chooseCurrency);
 });
 
 
@@ -585,10 +659,6 @@ function formatLongDate(date) {
     return text + ", " + weekday;
 }
 
-function formatPrice(value) {
-    return "₼ " + value;
-}
-
 function loadFlights() {
     allFlights = buildFlights(searchFrom, searchTo, searchDate);
     const prices = allFlights.map(function (flight) {
@@ -703,6 +773,7 @@ function buildSelectLink(flight) {
         arr: formatTime(flight.arrMinutes),
         stops: flight.stops,
         price: flight.price,
+        currency: currentCurrency,
         passengers: searchPassengers
     });
     return "seats.html?" + query.toString();
@@ -760,6 +831,10 @@ function renderList() {
     emptyTitle.textContent = t("flights.noneTitle");
     emptyText.textContent = sameCity ? t("flights.sameCity") : t("flights.noneText");
     resultCount.classList.toggle("hidden", sameCity);
+}
+
+function renderPrices() {
+    renderPage();
 }
 
 function renderPage() {
@@ -832,3 +907,4 @@ sortTabs.forEach(function (tab) {
 
 loadFlights();
 applyLanguage(currentLang);
+applyCurrency(currentCurrency);

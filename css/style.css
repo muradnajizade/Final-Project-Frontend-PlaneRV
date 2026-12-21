@@ -1495,6 +1495,15 @@ img[src="assets/img/"] {
     pointer-events: none;
 }
 
+.currency .lang-menu {
+    min-width: 130px;
+}
+
+.currency .lang-toggle {
+    min-width: 92px;
+    justify-content: space-between;
+}
+
 .lang-flag {
     width: 24px;
     height: 16px;
@@ -1539,7 +1548,7 @@ img[src="assets/img/"] {
     white-space: nowrap;
 }
 
-@media (min-width: 1025px) and (max-width: 1400px) {
+@media (min-width: 1201px) and (max-width: 1400px) {
     .navbar-inner {
         gap: 16px;
         padding: 0 28px;
@@ -1580,21 +1589,7 @@ img[src="assets/img/"] {
     }
 }
 
-@media (min-width: 1025px) and (max-width: 1200px) {
-    .nav-link > i:not(.chevron) {
-        display: none;
-    }
-
-    .auth-login > i {
-        display: none;
-    }
-
-    .lang-toggle > i:first-child {
-        display: none;
-    }
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
     .menu-toggle {
         display: inline-flex;
         align-items: center;
