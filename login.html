@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - JetWay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+    <div class="preloader" id="preloader">
+        <div class="preloader-inner">
+            <img src="assets/img/logo.png" alt="JetWay" class="preloader-logo">
+            <div class="preloader-track">
+                <span class="preloader-bar"></span>
+                <img src="assets/img/plane.png" alt="" class="preloader-plane">
+            </div>
+            <p class="preloader-text" data-i18n="preloader.text">Preparing your journey...</p>
+        </div>
+    </div>
+
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="home.html" class="logo">
+                <img src="assets/img/logo.png" alt="JetWay logo" class="logo-img">
+            </a>
+
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <nav class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li>
+                        <a href="home.html" class="nav-link">
+                            <i class="fa-solid fa-house"></i>
+                            <span data-i18n="nav.home">Home</span>
+                        </a>
+                    </li>
+                    <li class="dropdown" id="flightsDropdown">
+                        <button type="button" class="nav-link dropdown-toggle" id="flightsToggle">
+                            <i class="fa-solid fa-plane"></i>
+                            <span data-i18n="nav.flights">Flights</span>
+                            <i class="fa-solid fa-chevron-down chevron"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a href="flights.html" data-i18n="nav.searchFlights">Search Flights</a></li>
+                            <li><a href="manage-booking.html" data-i18n="nav.manageBooking">Manage Booking</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="my-trips.html" class="nav-link">
+                            <i class="fa-solid fa-suitcase"></i>
+                            <span data-i18n="nav.myTrips">My Trips</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="about.html" class="nav-link">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span data-i18n="nav.about">About</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-auth">
+                    <div class="lang" id="langSwitcher">
+                        <button type="button" class="lang-toggle" id="langToggle">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="langCurrent">English</span>
+                            <i class="fa-solid fa-chevron-down chevron"></i>
+                        </button>
+                        <ul class="lang-menu">
+                            <li>
+                                <button type="button" class="lang-option" data-lang="az">
+                                    <img src="assets/img/Flag 1 image Aze.svg" alt="Azərbaycan" class="lang-flag">
+                                    <span>Azərbaycan</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="lang-option" data-lang="en">
+                                    <img src="assets/img/Flag 2 English.webp" alt="English" class="lang-flag">
+                                    <span>English</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="lang-option" data-lang="ru">
+                                    <img src="assets/img/Flag 3 Rus.webp" alt="Русский" class="lang-flag">
+                                    <span>Русский</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="lang currency" id="currencySwitcher">
+                        <button type="button" class="lang-toggle" id="currencyToggle">
+                            <span id="currencyCurrent">₼ AZN</span>
+                            <i class="fa-solid fa-chevron-down chevron"></i>
+                        </button>
+                        <ul class="lang-menu">
+                            <li><button type="button" class="lang-option currency-option" data-currency="AZN"><span>₼ AZN</span></button></li>
+                            <li><button type="button" class="lang-option currency-option" data-currency="USD"><span>$ USD</span></button></li>
+                            <li><button type="button" class="lang-option currency-option" data-currency="EUR"><span>€ EUR</span></button></li>
+                            <li><button type="button" class="lang-option currency-option" data-currency="RUB"><span>₽ RUB</span></button></li>
+                            <li><button type="button" class="lang-option currency-option" data-currency="TRY"><span>₺ TRY</span></button></li>
+                        </ul>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="auth">
+        <section class="auth-visual">
+            <img src="assets/img/Login register wind part image.png" alt="Airplane wing at sunset" class="auth-photo">
+            <div class="auth-shade"></div>
+            <div class="auth-hero">
+                <h1>
+                    <span data-i18n="auth.heroLine">Your Next Journey</span>
+                    <span class="auth-accent" data-i18n="auth.heroAccent">Starts Here</span>
+                </h1>
+                <p data-i18n="auth.heroText">Book flights, manage your trips, and explore the world with JetWay.</p>
+                <ul class="auth-features">
+                    <li>
+                        <i class="fa-solid fa-plane"></i>
+                        <span data-i18n="auth.featureBooking">Easy Booking</span>
+                    </li>
+                    <li>
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <span data-i18n="auth.featureTrips">Manage Trips</span>
+                    </li>
+                    <li>
+                        <i class="fa-solid fa-headset"></i>
+                        <span data-i18n="auth.featureSupport">24/7 Support</span>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <h2 id="authTitle" data-i18n="auth.titleLogin">Welcome Back</h2>
+                <p class="auth-subtitle" id="authSubtitle" data-i18n="auth.subtitleLogin">Log in to your JetWay account</p>
+
+                <div class="auth-tabs" id="authTabs">
+                    <button type="button" class="auth-tab active" data-tab="login">
+                        <i class="fa-regular fa-user"></i>
+                        <span data-i18n="auth.tabLogin">Login</span>
+                    </button>
+                    <button type="button" class="auth-tab" data-tab="register">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span data-i18n="auth.tabRegister">Register</span>
+                    </button>
+                </div>
+
+                <form class="auth-form" id="loginForm" novalidate>
+                    <div class="auth-field">
+                        <label for="loginEmail" data-i18n="auth.email">Email</label>
+                        <div class="input-wrap">
+                            <i class="fa-regular fa-envelope"></i>
+                            <input type="email" id="loginEmail" placeholder="Enter your email" data-i18n-placeholder="auth.emailPlaceholder" autocomplete="email">
+                        </div>
+                        <p class="auth-error"></p>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="loginPassword" data-i18n="auth.password">Password</label>
+                        <div class="input-wrap">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="loginPassword" placeholder="Enter your password" data-i18n-placeholder="auth.passwordPlaceholder" autocomplete="current-password">
+                            <button type="button" class="toggle-password" aria-label="Show password">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
+                        <p class="auth-error"></p>
+                    </div>
+
+                    <label class="remember">
+                        <input type="checkbox" id="rememberMe">
+                        <span data-i18n="auth.remember">Remember me</span>
+                    </label>
+
+                    <button type="submit" class="auth-submit" data-i18n="auth.loginBtn">Log In</button>
+                    <p class="form-notice hidden" id="loginNotice" data-i18n="auth.demoLogin">Details are valid. Server login will be connected with the backend.</p>
+                </form>
+
+                <form class="auth-form hidden" id="registerForm" novalidate>
+                    <div class="auth-fields">
+                        <div class="auth-field">
+                            <label for="registerFirstName" data-i18n="auth.firstName">First name</label>
+                            <div class="input-wrap">
+                                <i class="fa-regular fa-user"></i>
+                                <input type="text" id="registerFirstName" placeholder="Enter first name" data-i18n-placeholder="auth.firstNamePlaceholder" autocomplete="given-name">
+                            </div>
+                            <p class="auth-error"></p>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="registerLastName" data-i18n="auth.lastName">Last name</label>
+                            <div class="input-wrap">
+                                <i class="fa-regular fa-user"></i>
+                                <input type="text" id="registerLastName" placeholder="Enter last name" data-i18n-placeholder="auth.lastNamePlaceholder" autocomplete="family-name">
+                            </div>
+                            <p class="auth-error"></p>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="registerEmail" data-i18n="auth.email">Email</label>
+                            <div class="input-wrap">
+                                <i class="fa-regular fa-envelope"></i>
+                                <input type="email" id="registerEmail" placeholder="Enter your email" data-i18n-placeholder="auth.emailPlaceholder" autocomplete="email">
+                            </div>
+                            <p class="auth-error"></p>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="registerPhone" data-i18n="auth.phone">Phone number</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-phone"></i>
+                                <input type="tel" id="registerPhone" placeholder="Enter phone number" data-i18n-placeholder="auth.phonePlaceholder" autocomplete="tel">
+                            </div>
+                            <p class="auth-error"></p>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="registerPassword" data-i18n="auth.password">Password</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="registerPassword" placeholder="Create a password" data-i18n-placeholder="auth.createPasswordPlaceholder" autocomplete="new-password">
+                                <button type="button" class="toggle-password" aria-label="Show password">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            <p class="auth-error"></p>
+                        </div>
+
+                        <div class="auth-field">
+                            <label for="registerConfirm" data-i18n="auth.confirmPassword">Confirm password</label>
+                            <div class="input-wrap">
+                                <i class="fa-solid fa-lock"></i>
+                                <input type="password" id="registerConfirm" placeholder="Confirm your password" data-i18n-placeholder="auth.confirmPasswordPlaceholder" autocomplete="new-password">
+                                <button type="button" class="toggle-password" aria-label="Show password">
+                                    <i class="fa-regular fa-eye"></i>
+                                </button>
+                            </div>
+                            <p class="auth-error"></p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="auth-submit" data-i18n="auth.registerBtn">Create Account</button>
+                    <p class="form-notice hidden" id="registerNotice" data-i18n="auth.demoRegister">Details are valid. Account creation will be connected with the backend.</p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <script src="js/auth.js"></script>
+</body>
+</html>
