@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Results - JetWay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/flights.css">
+</head>
+<body>
+    <div class="preloader" id="preloader">
+        <div class="preloader-inner">
+            <img src="assets/img/logo.png" alt="JetWay" class="preloader-logo">
+            <div class="preloader-track">
+                <span class="preloader-bar"></span>
+                <img src="assets/img/plane.png" alt="" class="preloader-plane">
+            </div>
+            <p class="preloader-text" data-i18n="preloader.text">Preparing your journey...</p>
+        </div>
+    </div>
+
+
+    <header class="navbar">
+        <div class="navbar-inner">
+            <a href="home.html" class="logo">
+                <img src="assets/img/logo.png" alt="JetWay logo" class="logo-img">
+            </a>
+
+            <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <nav class="nav-menu" id="navMenu">
+                <ul class="nav-links">
+                    <li>
+                        <a href="home.html" class="nav-link">
+                            <i class="fa-solid fa-house"></i>
+                            <span data-i18n="nav.home">Home</span>
+                        </a>
+                    </li>
+                    <li class="dropdown" id="flightsDropdown">
+                        <button type="button" class="nav-link dropdown-toggle active" id="flightsToggle">
+                            <i class="fa-solid fa-plane"></i>
+                            <span data-i18n="nav.flights">Flights</span>
+                            <i class="fa-solid fa-chevron-down chevron"></i>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a href="flights.html" data-i18n="nav.searchFlights">Search Flights</a></li>
+                            <li><a href="manage-booking.html" data-i18n="nav.manageBooking">Manage Booking</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="my-trips.html" class="nav-link">
+                            <i class="fa-solid fa-suitcase"></i>
+                            <span data-i18n="nav.myTrips">My Trips</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="about.html" class="nav-link">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span data-i18n="nav.about">About</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="nav-auth">
+                    <div class="lang" id="langSwitcher">
+                        <button type="button" class="lang-toggle" id="langToggle">
+                            <i class="fa-solid fa-globe"></i>
+                            <span id="langCurrent">English</span>
+                            <i class="fa-solid fa-chevron-down chevron"></i>
+                        </button>
+                        <ul class="lang-menu">
+                            <li>
+                                <button type="button" class="lang-option" data-lang="az">
+                                    <img src="assets/img/" alt="Azərbaycan" class="lang-flag">
+                                    <span>Azərbaycan</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="lang-option" data-lang="en">
+                                    <img src="assets/img/" alt="English" class="lang-flag">
+                                    <span>English</span>
+                                </button>
+                            </li>
+                            <li>
+                                <button type="button" class="lang-option" data-lang="ru">
+                                    <img src="assets/img/" alt="Русский" class="lang-flag">
+                                    <span>Русский</span>
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <a href="login.html" class="auth-login">
+                        <i class="fa-solid fa-user"></i>
+                        <span data-i18n="nav.login">Login</span>
+                    </a>
+                    <a href="register.html" class="auth-register" data-i18n="nav.register">Register</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="results-head">
+            <div class="container results-head-inner">
+                <div class="route-summary">
+                    <h1 id="routeTitle"></h1>
+                    <p id="routeMeta"></p>
+                </div>
+                <a href="home.html" class="modify-btn">
+                    <i class="fa-solid fa-pen"></i>
+                    <span data-i18n="flights.modify">Modify search</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="results container">
+            <div class="date-strip" id="dateStrip"></div>
+
+            <div class="results-layout">
+                <button type="button" class="filter-toggle" id="filterToggle">
+                    <i class="fa-solid fa-sliders"></i>
+                    <span data-i18n="flights.filters">Filters</span>
+                </button>
+
+                <aside class="filters" id="filters">
+                    <div class="filters-head">
+                        <h2 data-i18n="flights.filters">Filters</h2>
+                        <button type="button" class="filters-reset" id="resetFilters" data-i18n="flights.reset">Reset</button>
+                    </div>
+                    <div class="filter-group">
+                        <h3 data-i18n="flights.stops">Stops</h3>
+                        <div id="stopFilters"></div>
+                    </div>
+                    <div class="filter-group">
+                        <h3 data-i18n="flights.airlines">Airlines</h3>
+                        <div id="airlineFilters"></div>
+                    </div>
+                    <div class="filter-group">
+                        <h3 data-i18n="flights.maxPrice">Max price</h3>
+                        <input type="range" id="priceRange" class="price-range">
+                        <p class="price-value" id="priceValue"></p>
+                    </div>
+                </aside>
+
+                <div class="results-main">
+                    <div class="results-toolbar">
+                        <p class="result-count" id="resultCount"></p>
+                        <div class="sort-tabs" id="sortTabs">
+                            <button type="button" class="sort-tab active" data-sort="cheapest" data-i18n="flights.sortCheapest">Cheapest</button>
+                            <button type="button" class="sort-tab" data-sort="fastest" data-i18n="flights.sortFastest">Fastest</button>
+                            <button type="button" class="sort-tab" data-sort="earliest" data-i18n="flights.sortEarliest">Earliest</button>
+                        </div>
+                    </div>
+
+                    <div class="flight-list" id="flightList"></div>
+
+                    <div class="empty-state hidden" id="emptyState">
+                        <i class="fa-solid fa-plane-circle-xmark"></i>
+                        <h3 id="emptyTitle" data-i18n="flights.noneTitle">No flights found</h3>
+                        <p id="emptyText" data-i18n="flights.noneText">Try another date or change the filters.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-about">
+                    <a href="home.html"><img src="assets/img/logo.png" alt="JetWay" class="footer-logo"></a>
+                    <p data-i18n="footer.about">Search, compare and book flights with ease. Choose your seat and travel with confidence.</p>
+                    <div class="footer-social">
+                        <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+                        <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                <div class="footer-column">
+                    <h4 data-i18n="nav.flights">Flights</h4>
+                    <ul>
+                        <li><a href="flights.html" data-i18n="nav.searchFlights">Search Flights</a></li>
+                        <li><a href="#" data-i18n="nav.manageBooking">Manage Booking</a></li>
+                        <li><a href="#" data-i18n="nav.myTrips">My Trips</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4 data-i18n="footer.company">Company</h4>
+                    <ul>
+                        <li><a href="#" data-i18n="footer.aboutUs">About Us</a></li>
+                        <li><a href="#" data-i18n="footer.contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h4 data-i18n="footer.support">Support</h4>
+                    <ul>
+                        <li><a href="#" data-i18n="footer.help">Help Center</a></li>
+                        <li><a href="#" data-i18n="footer.baggage">Baggage Rules</a></li>
+                        <li><a href="#" data-i18n="footer.cancellation">Cancellation Policy</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p data-i18n="footer.rights">&copy; 2026 JetWay. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="#" data-i18n="footer.privacy">Privacy Policy</a>
+                    <a href="#" data-i18n="footer.terms">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="support" id="support">
+        <div class="support-panel" id="supportPanel">
+            <div class="support-header">
+                <div class="support-title">
+                    <span class="support-avatar"><i class="fa-solid fa-headset"></i></span>
+                    <div>
+                        <strong data-i18n="support.title">JetWay Support</strong>
+                        <small data-i18n="support.subtitle">We usually reply in a few minutes</small>
+                    </div>
+                </div>
+                <button type="button" class="support-close" id="supportClose" aria-label="Close support">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="support-tabs">
+                <button type="button" class="support-tab active" data-tab="help" data-i18n="support.tabHelp">Quick help</button>
+                <button type="button" class="support-tab" data-tab="message" data-i18n="support.tabMessage">Message us</button>
+            </div>
+
+            <div class="support-body" id="tabHelp">
+                <div class="bubble bubble-bot" data-i18n="support.greeting">Hi! How can we help you today?</div>
+                <div class="support-chat" id="supportChat"></div>
+                <div class="support-questions" id="supportQuestions">
+                    <button type="button" class="question-chip" data-question="baggage" data-i18n="support.q.baggage">What is the baggage allowance?</button>
+                    <button type="button" class="question-chip" data-question="cancel" data-i18n="support.q.cancel">Can I cancel my booking?</button>
+                    <button type="button" class="question-chip" data-question="change" data-i18n="support.q.change">How can I change my flight?</button>
+                    <button type="button" class="question-chip" data-question="payment" data-i18n="support.q.payment">Is the payment secure?</button>
+                </div>
+            </div>
+
+            <form class="support-body support-form hidden" id="tabMessage">
+                <label for="supportName" data-i18n="support.name">Name</label>
+                <input type="text" id="supportName" placeholder="Your name" data-i18n-placeholder="support.namePlaceholder" required>
+                <label for="supportEmail" data-i18n="support.email">Email</label>
+                <input type="email" id="supportEmail" placeholder="you@example.com" required>
+                <label for="supportText" data-i18n="support.message">Message</label>
+                <textarea id="supportText" rows="4" placeholder="How can we help?" data-i18n-placeholder="support.messagePlaceholder" required></textarea>
+                <button type="submit" class="support-send" data-i18n="support.send">Send message</button>
+                <p class="support-success hidden" id="supportSuccess" data-i18n="support.success">Thank you! Your message has been sent.</p>
+            </form>
+        </div>
+
+        <button type="button" class="support-toggle" id="supportToggle" aria-label="Open support">
+            <i class="fa-solid fa-comment-dots"></i>
+        </button>
+    </div>
+
+    <script src="js/flights.js"></script>
+</body>
+</html>
