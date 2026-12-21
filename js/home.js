@@ -1,5 +1,13 @@
 const translations = {
     en: {
+        "pax.adults": "Adults",
+        "pax.adultsDesc": "12+ years",
+        "pax.children": "Children",
+        "pax.childrenDesc": "2-11 years",
+        "pax.infants": "Infants",
+        "pax.infantsDesc": "Under 2, on lap",
+        "pax.hint": "Up to 9 travellers. One infant per adult.",
+        "pax.done": "Done",
         "nav.home": "Home",
         "nav.flights": "Flights",
         "nav.searchFlights": "Search Flights",
@@ -80,6 +88,14 @@ const translations = {
         "support.success": "Thank you! Your message has been sent."
     },
     az: {
+        "pax.adults": "Böyüklər",
+        "pax.adultsDesc": "12+ yaş",
+        "pax.children": "Uşaqlar",
+        "pax.childrenDesc": "2-11 yaş",
+        "pax.infants": "Körpələr",
+        "pax.infantsDesc": "2 yaşadək, qucaqda",
+        "pax.hint": "Ən çox 9 sərnişin. Hər böyüyə bir körpə.",
+        "pax.done": "Hazırdır",
         "nav.home": "Ana səhifə",
         "nav.flights": "Uçuşlar",
         "nav.searchFlights": "Uçuş axtar",
@@ -160,6 +176,14 @@ const translations = {
         "support.success": "Təşəkkürlər! Mesajınız göndərildi."
     },
     ru: {
+        "pax.adults": "Взрослые",
+        "pax.adultsDesc": "12+ лет",
+        "pax.children": "Дети",
+        "pax.childrenDesc": "2-11 лет",
+        "pax.infants": "Младенцы",
+        "pax.infantsDesc": "до 2 лет, на руках",
+        "pax.hint": "До 9 пассажиров. Один младенец на взрослого.",
+        "pax.done": "Готово",
         "nav.home": "Главная",
         "nav.flights": "Рейсы",
         "nav.searchFlights": "Поиск рейсов",
@@ -306,6 +330,52 @@ function formatAdults(count) {
     return count === 1 ? "1 Adult" : count + " Adults";
 }
 
+function pluralRu(count, one, few, many) {
+    const last = count % 10;
+    const lastTwo = count % 100;
+    if (lastTwo >= 11 && lastTwo <= 14) {
+        return many;
+    }
+    if (last === 1) {
+        return one;
+    }
+    if (last >= 2 && last <= 4) {
+        return few;
+    }
+    return many;
+}
+
+function formatChildren(count) {
+    if (currentLang === "az") {
+        return count + " Uşaq";
+    }
+    if (currentLang === "ru") {
+        return count + " " + pluralRu(count, "ребёнок", "ребёнка", "детей");
+    }
+    return count === 1 ? "1 Child" : count + " Children";
+}
+
+function formatInfants(count) {
+    if (currentLang === "az") {
+        return count + " Körpə";
+    }
+    if (currentLang === "ru") {
+        return count + " " + pluralRu(count, "младенец", "младенца", "младенцев");
+    }
+    return count === 1 ? "1 Infant" : count + " Infants";
+}
+
+function formatPassengers(adults, children, infants) {
+    const parts = [formatAdults(adults)];
+    if (children > 0) {
+        parts.push(formatChildren(children));
+    }
+    if (infants > 0) {
+        parts.push(formatInfants(infants));
+    }
+    return parts.join(", ");
+}
+
 function translateCities() {
     document.querySelectorAll("#fromCity option, #toCity option").forEach(function (option) {
         option.textContent = cityLabels[currentLang][option.value] + " (" + option.value + ")";
@@ -315,9 +385,7 @@ function translateCities() {
         card.querySelector("h3").textContent = cityLabels[currentLang][code];
         card.querySelector("p span").textContent = countryLabels[currentLang][code];
     });
-    document.querySelectorAll("#passengers option").forEach(function (option) {
-        option.textContent = formatAdults(parseInt(option.value, 10));
-    });
+    updatePassengers();
 }
 
 function applyLanguage(lang) {
@@ -436,7 +504,6 @@ currencyOptions.forEach(function (option) {
     option.addEventListener("click", chooseCurrency);
 });
 
-applyLanguage(currentLang);
 
 const menuToggle = document.getElementById("menuToggle");
 const navMenu = document.getElementById("navMenu");
@@ -651,6 +718,85 @@ destinationCards.forEach(function (card) {
     card.addEventListener("click", chooseDestination);
 });
 
+const paxField = document.getElementById("paxField");
+const paxToggle = document.getElementById("paxToggle");
+const paxSummary = document.getElementById("paxSummary");
+const paxDone = document.getElementById("paxDone");
+const paxCounts = { adults: 1, children: 0, infants: 0 };
+const paxInputs = {
+    adults: document.getElementById("adultsInput"),
+    children: document.getElementById("childrenInput"),
+    infants: document.getElementById("infantsInput")
+};
+const paxLabels = {
+    adults: document.getElementById("adultsCount"),
+    children: document.getElementById("childrenCount"),
+    infants: document.getElementById("infantsCount")
+};
+const maxTravellers = 9;
+
+function getTravellerTotal() {
+    return paxCounts.adults + paxCounts.children + paxCounts.infants;
+}
+
+function updatePassengers() {
+    paxSummary.textContent = formatPassengers(paxCounts.adults, paxCounts.children, paxCounts.infants);
+    Object.keys(paxCounts).forEach(function (type) {
+        paxInputs[type].value = paxCounts[type];
+        paxLabels[type].textContent = paxCounts[type];
+    });
+    const full = getTravellerTotal() >= maxTravellers;
+    document.querySelectorAll(".step-btn").forEach(function (button) {
+        const type = button.dataset.type;
+        const step = parseInt(button.dataset.step, 10);
+        let disabled = false;
+        if (step < 0) {
+            disabled = paxCounts[type] <= (type === "adults" ? 1 : 0);
+        } else {
+            disabled = full || (type === "infants" && paxCounts.infants >= paxCounts.adults);
+        }
+        button.disabled = disabled;
+    });
+}
+
+function changePassenger(event) {
+    const button = event.target.closest(".step-btn");
+    if (!button || button.disabled) {
+        return;
+    }
+    const type = button.dataset.type;
+    paxCounts[type] += parseInt(button.dataset.step, 10);
+    if (paxCounts.infants > paxCounts.adults) {
+        paxCounts.infants = paxCounts.adults;
+    }
+    updatePassengers();
+}
+
+function setAdultCount(count) {
+    paxCounts.adults = Math.min(Math.max(count, 1), maxTravellers);
+    paxCounts.children = 0;
+    paxCounts.infants = 0;
+    updatePassengers();
+}
+
+function togglePaxMenu(event) {
+    event.stopPropagation();
+    paxField.classList.toggle("open");
+}
+
+function closePaxMenu(event) {
+    if (!paxField.contains(event.target)) {
+        paxField.classList.remove("open");
+    }
+}
+
+paxToggle.addEventListener("click", togglePaxMenu);
+paxDone.addEventListener("click", function () {
+    paxField.classList.remove("open");
+});
+document.getElementById("paxMenu").addEventListener("click", changePassenger);
+document.addEventListener("click", closePaxMenu);
+
 const tabFlights = document.getElementById("tabFlights");
 const tabManage = document.getElementById("tabManage");
 const manageForm = document.getElementById("manageForm");
@@ -681,7 +827,6 @@ const voiceBtn = document.getElementById("voiceBtn");
 const voiceBox = document.querySelector(".voice");
 const voiceHint = document.querySelector(".voice-hint");
 const voiceHintText = voiceHint.querySelector("span");
-const passengersSelect = document.getElementById("passengers");
 let hintTimer;
 
 const cityNames = {
@@ -837,7 +982,7 @@ function applySpeech(text) {
         filled++;
     }
     if (result.passengers) {
-        passengersSelect.value = String(result.passengers);
+        setAdultCount(result.passengers);
         filled++;
     }
     if (filled === 0) {
@@ -998,4 +1143,5 @@ function renderPrices() {
     });
 }
 
+applyLanguage(currentLang);
 applyCurrency(currentCurrency);

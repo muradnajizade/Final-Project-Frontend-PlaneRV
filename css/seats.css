@@ -165,6 +165,43 @@
     border-color: var(--blue);
 }
 
+.seat-tools {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.together-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border: 1px solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--blue);
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.together-btn:hover {
+    background: var(--blue-light);
+}
+
+.seat-note {
+    font-size: 13px;
+    color: #b45309;
+}
+
+.hidden {
+    display: none;
+}
+
 .cabin {
     max-width: 440px;
     margin: 0 auto;
@@ -299,6 +336,13 @@
     background: #e5e7eb;
     color: #9ca3af;
     font-size: 12px;
+    cursor: not-allowed;
+}
+
+.seat.restricted {
+    border-color: #d1d5db;
+    background: repeating-linear-gradient(45deg, #f1f5f9, #f1f5f9 4px, #e2e8f0 4px, #e2e8f0 8px);
+    color: #94a3b8;
     cursor: not-allowed;
 }
 

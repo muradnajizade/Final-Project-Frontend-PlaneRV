@@ -199,23 +199,53 @@
                         </div>
                     </div>
 
-                    <div class="field">
-                        <label for="passengers" data-i18n="search.passengers">Passengers</label>
+                    <div class="field pax" id="paxField">
+                        <label for="paxToggle" data-i18n="search.passengers">Passengers</label>
                         <div class="field-control">
                             <i class="fa-solid fa-user-group"></i>
-                            <select id="passengers" name="passengers">
-                            <option value="1">1 Adult</option>
-                            <option value="2">2 Adults</option>
-                            <option value="3">3 Adults</option>
-                            <option value="4">4 Adults</option>
-                            <option value="5">5 Adults</option>
-                            <option value="6">6 Adults</option>
-                            <option value="7">7 Adults</option>
-                            <option value="8">8 Adults</option>
-                            <option value="9">9 Adults</option>
-                            </select>
+                            <button type="button" class="pax-toggle" id="paxToggle"><span id="paxSummary">1 Adult</span></button>
                             <i class="fa-solid fa-chevron-down field-arrow"></i>
                         </div>
+                        <div class="pax-menu" id="paxMenu">
+                            <div class="pax-row">
+                                <div>
+                                    <strong data-i18n="pax.adults">Adults</strong>
+                                    <small data-i18n="pax.adultsDesc">12+ years</small>
+                                </div>
+                                <div class="stepper">
+                                    <button type="button" class="step-btn" data-type="adults" data-step="-1" aria-label="Decrease adults">-</button>
+                                    <span id="adultsCount">1</span>
+                                    <button type="button" class="step-btn" data-type="adults" data-step="1" aria-label="Increase adults">+</button>
+                                </div>
+                            </div>
+                            <div class="pax-row">
+                                <div>
+                                    <strong data-i18n="pax.children">Children</strong>
+                                    <small data-i18n="pax.childrenDesc">2-11 years</small>
+                                </div>
+                                <div class="stepper">
+                                    <button type="button" class="step-btn" data-type="children" data-step="-1" aria-label="Decrease children">-</button>
+                                    <span id="childrenCount">0</span>
+                                    <button type="button" class="step-btn" data-type="children" data-step="1" aria-label="Increase children">+</button>
+                                </div>
+                            </div>
+                            <div class="pax-row">
+                                <div>
+                                    <strong data-i18n="pax.infants">Infants</strong>
+                                    <small data-i18n="pax.infantsDesc">Under 2, on lap</small>
+                                </div>
+                                <div class="stepper">
+                                    <button type="button" class="step-btn" data-type="infants" data-step="-1" aria-label="Decrease infants">-</button>
+                                    <span id="infantsCount">0</span>
+                                    <button type="button" class="step-btn" data-type="infants" data-step="1" aria-label="Increase infants">+</button>
+                                </div>
+                            </div>
+                            <p class="pax-hint" data-i18n="pax.hint">Up to 9 travellers. One infant per adult.</p>
+                            <button type="button" class="pax-done" id="paxDone" data-i18n="pax.done">Done</button>
+                        </div>
+                        <input type="hidden" name="adults" id="adultsInput" value="1">
+                        <input type="hidden" name="children" id="childrenInput" value="0">
+                        <input type="hidden" name="infants" id="infantsInput" value="0">
                     </div>
 
                     <button type="submit" class="search-btn">

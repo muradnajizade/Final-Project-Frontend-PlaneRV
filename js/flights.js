@@ -246,6 +246,52 @@ function formatAdults(count) {
     return count === 1 ? "1 Adult" : count + " Adults";
 }
 
+function pluralRu(count, one, few, many) {
+    const last = count % 10;
+    const lastTwo = count % 100;
+    if (lastTwo >= 11 && lastTwo <= 14) {
+        return many;
+    }
+    if (last === 1) {
+        return one;
+    }
+    if (last >= 2 && last <= 4) {
+        return few;
+    }
+    return many;
+}
+
+function formatChildren(count) {
+    if (currentLang === "az") {
+        return count + " Uşaq";
+    }
+    if (currentLang === "ru") {
+        return count + " " + pluralRu(count, "ребёнок", "ребёнка", "детей");
+    }
+    return count === 1 ? "1 Child" : count + " Children";
+}
+
+function formatInfants(count) {
+    if (currentLang === "az") {
+        return count + " Körpə";
+    }
+    if (currentLang === "ru") {
+        return count + " " + pluralRu(count, "младенец", "младенца", "младенцев");
+    }
+    return count === 1 ? "1 Infant" : count + " Infants";
+}
+
+function formatPassengers(adults, children, infants) {
+    const parts = [formatAdults(adults)];
+    if (children > 0) {
+        parts.push(formatChildren(children));
+    }
+    if (infants > 0) {
+        parts.push(formatInfants(infants));
+    }
+    return parts.join(", ");
+}
+
 function applyLanguage(lang) {
     currentLang = lang;
     saveLanguage(lang);
@@ -549,17 +595,32 @@ function readDate() {
     return formatDateValue(new Date());
 }
 
-function readPassengers() {
-    const count = parseInt(searchParams.get("passengers"), 10);
-    if (!count || count < 1) {
-        return 1;
+function readCount(name, fallback, min, max) {
+    const value = parseInt(searchParams.get(name), 10);
+    if (isNaN(value)) {
+        return fallback;
     }
-    return Math.min(count, 9);
+    return Math.min(Math.max(value, min), max);
+}
+
+function readTravellers() {
+    const legacy = readCount("passengers", 1, 1, 9);
+    const adults = readCount("adults", legacy, 1, 9);
+    const children = readCount("children", 0, 0, 9 - adults);
+    const infants = readCount("infants", 0, 0, Math.min(adults, 9 - adults - children));
+    return { adults: adults, children: children, infants: infants };
 }
 
 const searchFrom = readCode("from", "GYD");
 const searchTo = readCode("to", "IST");
-const searchPassengers = readPassengers();
+const travellers = readTravellers();
+const childFactor = 0.75;
+const infantFactor = 0.1;
+const travellerTotal = travellers.adults + travellers.children + travellers.infants;
+
+function calculateFare(price) {
+    return Math.round(price * travellers.adults) + Math.round(price * childFactor) * travellers.children + Math.round(price * infantFactor) * travellers.infants;
+}
 let searchDate = readDate();
 
 const filterState = {
@@ -683,7 +744,7 @@ function renderHeader() {
     const labels = cityLabels[currentLang];
     routeTitle.innerHTML = labels[searchFrom] + ' <i class="fa-solid fa-arrow-right"></i> ' + labels[searchTo];
     const dateText = formatLongDate(new Date(searchDate + "T00:00:00"));
-    routeMeta.innerHTML = '<span><i class="fa-regular fa-calendar"></i>' + dateText + '</span><span><i class="fa-solid fa-user"></i>' + formatAdults(searchPassengers) + "</span>";
+    routeMeta.innerHTML = '<span><i class="fa-regular fa-calendar"></i>' + dateText + '</span><span><i class="fa-solid fa-user"></i>' + formatPassengers(travellers.adults, travellers.children, travellers.infants) + "</span>";
 }
 
 function renderDateStrip() {
@@ -774,7 +835,9 @@ function buildSelectLink(flight) {
         stops: flight.stops,
         price: flight.price,
         currency: currentCurrency,
-        passengers: searchPassengers
+        adults: travellers.adults,
+        children: travellers.children,
+        infants: travellers.infants
     });
     return "seats.html?" + query.toString();
 }
@@ -790,8 +853,8 @@ function createFlightCard(flight) {
     const stopsClass = flight.stops === 0 ? "flight-stops" : "flight-stops via";
     const stopsText = flight.stops === 0 ? t("flights.direct") : t("flights.viaStop", { city: labels[flight.via] });
     let totalText = "";
-    if (searchPassengers > 1) {
-        totalText = "<small>" + t("flights.total", { count: searchPassengers, price: formatPrice(flight.price * searchPassengers) }) + "</small>";
+    if (travellerTotal > 1) {
+        totalText = "<small>" + t("flights.total", { count: travellerTotal, price: formatPrice(calculateFare(flight.price)) }) + "</small>";
     }
 
     const card = document.createElement("article");

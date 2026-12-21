@@ -40,6 +40,17 @@ const translations = {
         "support.messagePlaceholder": "How can we help?",
         "support.send": "Send message",
         "support.success": "Thank you! Your message has been sent.",
+        "seats.adult": "Adult {n}",
+        "seats.child": "Child {n}",
+        "seats.infant": "Infant {n}",
+        "seats.onLap": "On lap",
+        "seats.together": "Seat us together",
+        "seats.noTogether": "No seats available together. Please choose manually.",
+        "seats.exitNote": "Exit row seats are not available to children or to passengers travelling with infants.",
+        "seats.childRule": "Each child must sit in the same row and on the same side of the aisle as an adult.",
+        "seats.fareAdults": "Adults × {count}",
+        "seats.fareChildren": "Children × {count}",
+        "seats.fareInfants": "Infants × {count}",
         "seats.title": "Choose your seats",
         "seats.back": "Back to results",
         "seats.front": "Front",
@@ -109,6 +120,17 @@ const translations = {
         "support.messagePlaceholder": "Sizə necə kömək edə bilərik?",
         "support.send": "Mesaj göndər",
         "support.success": "Təşəkkürlər! Mesajınız göndərildi.",
+        "seats.adult": "Böyük {n}",
+        "seats.child": "Uşaq {n}",
+        "seats.infant": "Körpə {n}",
+        "seats.onLap": "Qucaqda",
+        "seats.together": "Yanaşı yerlər seç",
+        "seats.noTogether": "Yanaşı boş yer tapılmadı. Yerləri əl ilə seçin.",
+        "seats.exitNote": "Təcili çıxış sıralarının yerləri uşaqlar və körpə ilə uçan sərnişinlər üçün əlçatmazdır.",
+        "seats.childRule": "Hər uşaq böyüklə eyni sırada və keçidin eyni tərəfində oturmalıdır.",
+        "seats.fareAdults": "Böyüklər × {count}",
+        "seats.fareChildren": "Uşaqlar × {count}",
+        "seats.fareInfants": "Körpələr × {count}",
         "seats.title": "Yerlərinizi seçin",
         "seats.back": "Nəticələrə qayıt",
         "seats.front": "Ön hissə",
@@ -178,6 +200,17 @@ const translations = {
         "support.messagePlaceholder": "Чем мы можем помочь?",
         "support.send": "Отправить сообщение",
         "support.success": "Спасибо! Ваше сообщение отправлено.",
+        "seats.adult": "Взрослый {n}",
+        "seats.child": "Ребёнок {n}",
+        "seats.infant": "Младенец {n}",
+        "seats.onLap": "На руках",
+        "seats.together": "Посадить вместе",
+        "seats.noTogether": "Нет свободных мест рядом. Выберите места вручную.",
+        "seats.exitNote": "Места у аварийного выхода недоступны детям и пассажирам с младенцами.",
+        "seats.childRule": "Каждый ребёнок должен сидеть в одном ряду и по одну сторону прохода со взрослым.",
+        "seats.fareAdults": "Взрослые × {count}",
+        "seats.fareChildren": "Дети × {count}",
+        "seats.fareInfants": "Младенцы × {count}",
         "seats.title": "Выберите места",
         "seats.back": "Назад к результатам",
         "seats.front": "Передняя часть",
@@ -265,6 +298,52 @@ function formatAdults(count) {
         return count === 1 ? "1 взрослый" : count + " взрослых";
     }
     return count === 1 ? "1 Adult" : count + " Adults";
+}
+
+function pluralRu(count, one, few, many) {
+    const last = count % 10;
+    const lastTwo = count % 100;
+    if (lastTwo >= 11 && lastTwo <= 14) {
+        return many;
+    }
+    if (last === 1) {
+        return one;
+    }
+    if (last >= 2 && last <= 4) {
+        return few;
+    }
+    return many;
+}
+
+function formatChildren(count) {
+    if (currentLang === "az") {
+        return count + " Uşaq";
+    }
+    if (currentLang === "ru") {
+        return count + " " + pluralRu(count, "ребёнок", "ребёнка", "детей");
+    }
+    return count === 1 ? "1 Child" : count + " Children";
+}
+
+function formatInfants(count) {
+    if (currentLang === "az") {
+        return count + " Körpə";
+    }
+    if (currentLang === "ru") {
+        return count + " " + pluralRu(count, "младенец", "младенца", "младенцев");
+    }
+    return count === 1 ? "1 Infant" : count + " Infants";
+}
+
+function formatPassengers(adults, children, infants) {
+    const parts = [formatAdults(adults)];
+    if (children > 0) {
+        parts.push(formatChildren(children));
+    }
+    if (infants > 0) {
+        parts.push(formatInfants(infants));
+    }
+    return parts.join(", ");
 }
 
 function applyLanguage(lang) {
@@ -489,15 +568,20 @@ window.addEventListener("load", finishPreloader);
 const searchParams = new URLSearchParams(window.location.search);
 const cityCodes = Object.keys(cityLabels.en);
 const columns = ["A", "B", "C", "D", "E", "F"];
+const sideGroups = [["A", "B", "C"], ["D", "E", "F"]];
 const totalRows = 28;
 const exitRows = [12, 13];
 const preferredRows = [1, 2, 3];
 const seatFees = { standard: 0, preferred: 10, legroom: 20 };
+const childFactor = 0.75;
+const infantFactor = 0.1;
 
 const seatsRoute = document.getElementById("seatsRoute");
 const backLink = document.getElementById("backLink");
 const passengerTabs = document.getElementById("passengerTabs");
 const seatLegend = document.getElementById("seatLegend");
+const togetherBtn = document.getElementById("togetherBtn");
+const seatNote = document.getElementById("seatNote");
 const cabinRows = document.getElementById("cabinRows");
 const summaryFlight = document.getElementById("summaryFlight");
 const summaryPassengers = document.getElementById("summaryPassengers");
@@ -536,11 +620,16 @@ function readDate() {
 
 function readNumber(name, fallback, min, max) {
     const value = parseInt(searchParams.get(name), 10);
-    if (!value || value < min) {
+    if (isNaN(value)) {
         return fallback;
     }
-    return Math.min(value, max);
+    return Math.min(Math.max(value, min), max);
 }
+
+const legacyPassengers = readNumber("passengers", 1, 1, 9);
+const adultCount = readNumber("adults", legacyPassengers, 1, 9);
+const childCount = readNumber("children", 0, 0, 9 - adultCount);
+const infantCount = readNumber("infants", 0, 0, Math.min(adultCount, 9 - adultCount - childCount));
 
 const flightInfo = {
     number: readText("flight", "JW 100"),
@@ -552,7 +641,9 @@ const flightInfo = {
     arr: readTime("arr", "11:00"),
     stops: searchParams.get("stops") === "1" ? 1 : 0,
     price: readNumber("price", 150, 1, 100000),
-    passengers: readNumber("passengers", 1, 1, 9)
+    adults: adultCount,
+    children: childCount,
+    infants: infantCount
 };
 
 const dateNames = {
@@ -570,14 +661,22 @@ const dateNames = {
     }
 };
 
+const seatTravellers = [];
+for (let i = 1; i <= flightInfo.adults; i++) {
+    seatTravellers.push({ type: "adult", number: i });
+}
+for (let i = 1; i <= flightInfo.children; i++) {
+    seatTravellers.push({ type: "child", number: i });
+}
+
 const seatState = {
     active: 0,
-    seats: []
+    seats: seatTravellers.map(function () {
+        return null;
+    })
 };
 
-for (let i = 0; i < flightInfo.passengers; i++) {
-    seatState.seats.push(null);
-}
+const exitRestricted = flightInfo.children > 0 || flightInfo.infants > 0;
 
 function createRandom(text) {
     let seed = 0;
@@ -617,6 +716,10 @@ function formatLongDate(date) {
     return text + ", " + weekday;
 }
 
+function getTravellerName(traveller) {
+    return t("seats." + traveller.type, { n: traveller.number });
+}
+
 function getSeatType(row) {
     if (exitRows.indexOf(row) !== -1) {
         return "legroom";
@@ -641,8 +744,16 @@ function parseSeat(seatId) {
     return { row: parseInt(seatId, 10), letter: seatId.slice(-1) };
 }
 
+function getSideIndex(letter) {
+    return sideGroups[0].indexOf(letter) !== -1 ? 0 : 1;
+}
+
 function getSeatFee(seatId) {
     return seatFees[getSeatType(parseSeat(seatId).row)];
+}
+
+function isRestrictedRow(row) {
+    return exitRestricted && exitRows.indexOf(row) !== -1;
 }
 
 function getSeatDescription(seatId) {
@@ -656,16 +767,42 @@ function countSelected() {
     }).length;
 }
 
+function childrenAreSeated() {
+    return seatTravellers.every(function (traveller, index) {
+        if (traveller.type !== "child") {
+            return true;
+        }
+        const child = parseSeat(seatState.seats[index]);
+        return seatTravellers.some(function (other, otherIndex) {
+            if (other.type !== "adult" || !seatState.seats[otherIndex]) {
+                return false;
+            }
+            const adult = parseSeat(seatState.seats[otherIndex]);
+            return adult.row === child.row && getSideIndex(adult.letter) === getSideIndex(child.letter);
+        });
+    });
+}
+
+function calculateFares() {
+    const adultsFare = Math.round(flightInfo.price) * flightInfo.adults;
+    const childrenFare = Math.round(flightInfo.price * childFactor) * flightInfo.children;
+    const infantsFare = Math.round(flightInfo.price * infantFactor) * flightInfo.infants;
+    return { adults: adultsFare, children: childrenFare, infants: infantsFare, total: adultsFare + childrenFare + infantsFare };
+}
+
 function renderHeader() {
     const labels = cityLabels[currentLang];
     const dateText = formatLongDate(new Date(flightInfo.date + "T00:00:00"));
     seatsRoute.innerHTML = "<span>" + labels[flightInfo.from] + ' <i class="fa-solid fa-arrow-right"></i>' + labels[flightInfo.to] + "</span>" +
-        '<span><i class="fa-regular fa-calendar"></i>' + dateText + "</span>";
+        '<span><i class="fa-regular fa-calendar"></i>' + dateText + "</span>" +
+        '<span><i class="fa-solid fa-user"></i>' + formatPassengers(flightInfo.adults, flightInfo.children, flightInfo.infants) + "</span>";
     const query = new URLSearchParams({
         from: flightInfo.from,
         to: flightInfo.to,
         date: flightInfo.date,
-        passengers: flightInfo.passengers
+        adults: flightInfo.adults,
+        children: flightInfo.children,
+        infants: flightInfo.infants
     });
     backLink.href = "flights.html?" + query.toString();
 }
@@ -677,6 +814,7 @@ function renderLegend() {
         '<li><span class="legend-box legroom"></span>' + t("seats.type.legroom") + " · +" + formatPrice(seatFees.legroom) + "</li>" +
         '<li><span class="legend-box occupied"></span>' + t("seats.legend.occupied") + "</li>" +
         '<li><span class="legend-box selected"></span>' + t("seats.legend.selected") + "</li>";
+    togetherBtn.classList.toggle("hidden", seatTravellers.length < 2);
 }
 
 function renderTabs() {
@@ -686,7 +824,7 @@ function renderTabs() {
         tab.type = "button";
         tab.className = "passenger-tab" + (index === seatState.active ? " active" : "");
         tab.dataset.index = index;
-        tab.innerHTML = "<strong>" + t("seats.passenger", { n: index + 1 }) + "</strong><span>" + (seatId || t("seats.noSeat")) + "</span>";
+        tab.innerHTML = "<strong>" + getTravellerName(seatTravellers[index]) + "</strong><span>" + (seatId || t("seats.noSeat")) + "</span>";
         passengerTabs.appendChild(tab);
     });
 }
@@ -695,6 +833,7 @@ function createSeat(row, letter) {
     const seatId = row + letter;
     const type = getSeatType(row);
     const occupied = occupiedSeats.indexOf(seatId) !== -1;
+    const restricted = isRestrictedRow(row);
     const owner = seatState.seats.indexOf(seatId);
     const fee = seatFees[type];
     let className = "seat type-" + type;
@@ -703,6 +842,8 @@ function createSeat(row, letter) {
     if (occupied) {
         className += " occupied";
         content = '<i class="fa-solid fa-xmark"></i>';
+    } else if (restricted) {
+        className += " restricted";
     }
     if (owner !== -1) {
         className += " selected";
@@ -713,7 +854,8 @@ function createSeat(row, letter) {
     }
 
     const title = seatId + " · " + getSeatDescription(seatId) + (fee ? " · +" + formatPrice(fee) : "");
-    return '<button type="button" class="' + className + '" data-seat="' + seatId + '" title="' + title + '"' + (occupied ? " disabled" : "") + ">" + content + "</button>";
+    const disabled = occupied || (restricted && owner === -1);
+    return '<button type="button" class="' + className + '" data-seat="' + seatId + '" title="' + title + '"' + (disabled ? " disabled" : "") + ">" + content + "</button>";
 }
 
 function renderCabin() {
@@ -721,10 +863,10 @@ function renderCabin() {
     for (let row = 1; row <= totalRows; row++) {
         const isExit = exitRows.indexOf(row) !== -1;
         const isFirstExit = row === exitRows[0];
-        const left = columns.slice(0, 3).map(function (letter) {
+        const left = sideGroups[0].map(function (letter) {
             return createSeat(row, letter);
         }).join("");
-        const right = columns.slice(3).map(function (letter) {
+        const right = sideGroups[1].map(function (letter) {
             return createSeat(row, letter);
         }).join("");
         const signs = isFirstExit ? '<span class="exit-sign left">' + t("seats.exit") + '</span><span class="exit-sign right">' + t("seats.exit") + "</span>" : "";
@@ -734,7 +876,6 @@ function renderCabin() {
 }
 
 function renderSummary() {
-    const labels = cityLabels[currentLang];
     const stopsClass = flightInfo.stops === 0 ? "summary-stops" : "summary-stops via";
     const stopsText = flightInfo.stops === 0 ? t("seats.direct") : t("seats.oneStop");
     summaryFlight.innerHTML =
@@ -751,10 +892,16 @@ function renderSummary() {
         const item = document.createElement("li");
         item.className = "summary-passenger";
         const info = seatId ? getSeatDescription(seatId) : "";
-        item.innerHTML = "<div><span>" + t("seats.passenger", { n: index + 1 }) + "</span><small>" + info + "</small></div>" +
+        item.innerHTML = "<div><span>" + getTravellerName(seatTravellers[index]) + "</span><small>" + info + "</small></div>" +
             (seatId ? "<strong>" + seatId + "</strong>" : '<strong class="empty">' + t("seats.noSeat") + "</strong>");
         summaryPassengers.appendChild(item);
     });
+    for (let i = 1; i <= flightInfo.infants; i++) {
+        const item = document.createElement("li");
+        item.className = "summary-passenger";
+        item.innerHTML = "<div><span>" + t("seats.infant", { n: i }) + "</span></div><strong class=\"empty\">" + t("seats.onLap") + "</strong>";
+        summaryPassengers.appendChild(item);
+    }
 
     let seatTotal = 0;
     seatState.seats.forEach(function (seatId) {
@@ -762,17 +909,29 @@ function renderSummary() {
             seatTotal += getSeatFee(seatId);
         }
     });
-    const fareTotal = flightInfo.price * flightInfo.passengers;
-    summaryPrices.innerHTML =
-        '<div class="price-line"><span>' + t("seats.fare", { count: flightInfo.passengers }) + "</span><span>" + formatPrice(fareTotal) + "</span></div>" +
-        '<div class="price-line"><span>' + t("seats.seatFees") + "</span><span>" + (seatTotal ? formatPrice(seatTotal) : t("seats.included")) + "</span></div>" +
-        '<div class="price-line total"><span>' + t("seats.total") + "</span><span>" + formatPrice(fareTotal + seatTotal) + "</span></div>";
+    const fares = calculateFares();
+    let priceHtml = '<div class="price-line"><span>' + t("seats.fareAdults", { count: flightInfo.adults }) + "</span><span>" + formatPrice(fares.adults) + "</span></div>";
+    if (flightInfo.children > 0) {
+        priceHtml += '<div class="price-line"><span>' + t("seats.fareChildren", { count: flightInfo.children }) + "</span><span>" + formatPrice(fares.children) + "</span></div>";
+    }
+    if (flightInfo.infants > 0) {
+        priceHtml += '<div class="price-line"><span>' + t("seats.fareInfants", { count: flightInfo.infants }) + "</span><span>" + formatPrice(fares.infants) + "</span></div>";
+    }
+    priceHtml += '<div class="price-line"><span>' + t("seats.seatFees") + "</span><span>" + (seatTotal ? formatPrice(seatTotal) : t("seats.included")) + "</span></div>" +
+        '<div class="price-line total"><span>' + t("seats.total") + "</span><span>" + formatPrice(fares.total + seatTotal) + "</span></div>";
+    summaryPrices.innerHTML = priceHtml;
 
-    const complete = countSelected() === flightInfo.passengers;
-    continueBtn.classList.toggle("disabled", !complete);
-    continueHint.classList.toggle("hidden", complete);
-    if (complete) {
+    const complete = countSelected() === seatTravellers.length;
+    const valid = complete && childrenAreSeated();
+    continueBtn.classList.toggle("disabled", !valid);
+    continueHint.classList.toggle("hidden", valid);
+    continueHint.textContent = complete ? t("seats.childRule") : t("seats.selectAll");
+    if (valid) {
         const query = new URLSearchParams(searchParams);
+        query.delete("passengers");
+        query.set("adults", flightInfo.adults);
+        query.set("children", flightInfo.children);
+        query.set("infants", flightInfo.infants);
         query.set("seats", seatState.seats.join(","));
         query.set("seatFee", seatTotal);
         query.set("currency", currentCurrency);
@@ -782,6 +941,11 @@ function renderSummary() {
     }
 }
 
+function renderNote() {
+    seatNote.textContent = exitRestricted ? t("seats.exitNote") : "";
+    seatNote.classList.toggle("hidden", !exitRestricted);
+}
+
 function renderPrices() {
     renderPage();
 }
@@ -789,14 +953,15 @@ function renderPrices() {
 function renderPage() {
     renderHeader();
     renderLegend();
+    renderNote();
     renderTabs();
     renderCabin();
     renderSummary();
 }
 
 function findNextPassenger() {
-    for (let step = 1; step <= flightInfo.passengers; step++) {
-        const index = (seatState.active + step) % flightInfo.passengers;
+    for (let step = 1; step <= seatTravellers.length; step++) {
+        const index = (seatState.active + step) % seatTravellers.length;
         if (seatState.seats[index] === null) {
             return index;
         }
@@ -809,6 +974,8 @@ function chooseSeat(event) {
     if (!button || button.disabled) {
         return;
     }
+    seatNote.classList.toggle("hidden", !exitRestricted);
+    seatNote.textContent = exitRestricted ? t("seats.exitNote") : "";
     const seatId = button.dataset.seat;
     const owner = seatState.seats.indexOf(seatId);
     if (owner === seatState.active) {
@@ -834,8 +1001,141 @@ function chooseTab(event) {
     renderCabin();
 }
 
+function getRowOrder() {
+    const standard = [];
+    const preferred = [];
+    const legroom = [];
+    for (let row = 1; row <= totalRows; row++) {
+        const type = getSeatType(row);
+        if (type === "standard") {
+            standard.push(row);
+        } else if (type === "preferred") {
+            preferred.push(row);
+        } else if (!exitRestricted) {
+            legroom.push(row);
+        }
+    }
+    return standard.concat(preferred, legroom);
+}
+
+function findFreeRun(row, side, length) {
+    const letters = sideGroups[side];
+    for (let start = 0; start + length <= letters.length; start++) {
+        let free = true;
+        for (let offset = 0; offset < length; offset++) {
+            if (occupiedSeats.indexOf(row + letters[start + offset]) !== -1) {
+                free = false;
+            }
+        }
+        if (free) {
+            return letters.slice(start, start + length).map(function (letter) {
+                return row + letter;
+            });
+        }
+    }
+    return null;
+}
+
+function splitTravellers(sizes) {
+    const adults = [];
+    const kids = [];
+    seatTravellers.forEach(function (traveller, index) {
+        if (traveller.type === "adult") {
+            adults.push(index);
+        } else {
+            kids.push(index);
+        }
+    });
+    const groups = sizes.map(function () {
+        return [];
+    });
+    let side = 0;
+    adults.forEach(function (index) {
+        let tries = 0;
+        while (groups[side].length >= sizes[side] && tries < sizes.length) {
+            side = (side + 1) % sizes.length;
+            tries++;
+        }
+        groups[side].push(index);
+        side = (side + 1) % sizes.length;
+    });
+    kids.forEach(function (index) {
+        for (let i = 0; i < sizes.length; i++) {
+            if (groups[i].length < sizes[i] && groups[i].length > 0) {
+                groups[i].push(index);
+                return;
+            }
+        }
+    });
+    return groups;
+}
+
+function arrangeTogether() {
+    const count = seatTravellers.length;
+    const rows = getRowOrder();
+    for (let r = 0; r < rows.length; r++) {
+        const row = rows[r];
+        let sizes = [];
+        let sides = [];
+        if (count <= 3) {
+            sides = [0, 1];
+            sizes = [count];
+        } else if (count <= 6) {
+            sizes = [Math.ceil(count / 2), Math.floor(count / 2)];
+        } else {
+            return false;
+        }
+
+        if (count <= 3) {
+            for (let s = 0; s < 2; s++) {
+                const run = findFreeRun(row, s, count);
+                if (run) {
+                    seatState.seats = seatTravellers.map(function (traveller, index) {
+                        return run[index];
+                    });
+                    return true;
+                }
+            }
+        } else {
+            const groups = splitTravellers(sizes);
+            const placed = groups.reduce(function (total, group) {
+                return total + group.length;
+            }, 0);
+            const runs = [findFreeRun(row, 0, sizes[0]), findFreeRun(row, 1, sizes[1])];
+            if (placed === count && runs[0] && runs[1]) {
+                const result = seatTravellers.map(function () {
+                    return null;
+                });
+                groups.forEach(function (group, groupIndex) {
+                    group.forEach(function (travellerIndex, position) {
+                        result[travellerIndex] = runs[groupIndex][position];
+                    });
+                });
+                seatState.seats = result;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+function seatTogether() {
+    const done = arrangeTogether();
+    if (done) {
+        seatState.active = 0;
+        renderNote();
+        renderTabs();
+        renderCabin();
+        renderSummary();
+    } else {
+        seatNote.textContent = t("seats.noTogether");
+        seatNote.classList.remove("hidden");
+    }
+}
+
 cabinRows.addEventListener("click", chooseSeat);
 passengerTabs.addEventListener("click", chooseTab);
+togetherBtn.addEventListener("click", seatTogether);
 
 applyLanguage(currentLang);
 applyCurrency(currentCurrency);
