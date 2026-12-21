@@ -1,0 +1,562 @@
+.seats-head {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+    color: var(--white);
+    padding: 32px 0 80px;
+}
+
+.seats-head-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.seats-title h1 {
+    font-size: 32px;
+    font-weight: 800;
+}
+
+.seats-title p {
+    margin-top: 8px;
+    font-size: 15px;
+    color: #c7d6f5;
+}
+
+.seats-title p span {
+    margin-right: 18px;
+}
+
+.seats-title p i {
+    margin-right: 8px;
+    color: #7fb0ff;
+}
+
+.back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.2s ease;
+}
+
+.back-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.seats {
+    margin-top: -52px;
+    padding-bottom: 80px;
+}
+
+.seats-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 28px;
+    align-items: start;
+}
+
+.seat-panel {
+    padding: 28px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(11, 31, 75, 0.12);
+    min-width: 0;
+}
+
+.passenger-tabs {
+    display: flex;
+    gap: 10px;
+    padding-bottom: 6px;
+    overflow-x: auto;
+}
+
+.passenger-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 130px;
+    padding: 10px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    font-family: inherit;
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.passenger-tab strong {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.passenger-tab span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.passenger-tab:hover {
+    border-color: #bfd4fb;
+}
+
+.passenger-tab.active {
+    border-color: var(--blue);
+    background: var(--blue-light);
+}
+
+.passenger-tab.active span {
+    color: var(--blue);
+    font-weight: 600;
+}
+
+.seat-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin: 20px 0 28px;
+}
+
+.seat-legend li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.legend-box {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px 6px 4px 4px;
+    border: 2px solid transparent;
+}
+
+.legend-box.standard {
+    background: var(--blue-light);
+    border-color: #9db7e8;
+}
+
+.legend-box.preferred {
+    background: #fff4d6;
+    border-color: #f2b33d;
+}
+
+.legend-box.legroom {
+    background: #dcfce7;
+    border-color: #4ade80;
+}
+
+.legend-box.occupied {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+}
+
+.legend-box.selected {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+.cabin {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 28px 30px 24px;
+    background: #f8fafd;
+    border: 2px solid var(--border);
+    border-radius: 170px 170px 36px 36px;
+}
+
+.cabin-end {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 28px;
+    margin-top: 24px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.cabin-end:last-child {
+    margin-top: 14px;
+}
+
+.cabin-end i {
+    font-size: 18px;
+    color: #9aa8c4;
+}
+
+.column-heads,
+.seat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 38px) 34px repeat(3, 38px);
+    justify-content: center;
+    gap: 6px;
+}
+
+.column-heads {
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.cabin-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.seat-row {
+    position: relative;
+    align-items: center;
+}
+
+.row-number {
+    grid-column: 4;
+    grid-row: 1;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #94a3b8;
+}
+
+.seat-row.exit-row {
+    margin-top: 22px;
+}
+
+.seat-row.exit-row-next {
+    margin-bottom: 22px;
+}
+
+.exit-sign {
+    position: absolute;
+    top: 50%;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background: #16a34a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--white);
+    transform: translateY(-50%);
+}
+
+.exit-sign.left {
+    left: -48px;
+}
+
+.exit-sign.right {
+    right: -48px;
+}
+
+.seat {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border: 2px solid #9db7e8;
+    border-radius: 9px 9px 6px 6px;
+    background: var(--blue-light);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--blue-dark);
+    cursor: pointer;
+    transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.seat.type-preferred {
+    border-color: #f2b33d;
+    background: #fff4d6;
+    color: #a16207;
+}
+
+.seat.type-legroom {
+    border-color: #4ade80;
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.seat:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(37, 99, 235, 0.25);
+}
+
+.seat.occupied {
+    border-color: #d1d5db;
+    background: #e5e7eb;
+    color: #9ca3af;
+    font-size: 12px;
+    cursor: not-allowed;
+}
+
+.seat.selected {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--white);
+}
+
+.seat.selected.mine {
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
+}
+
+.booking-summary {
+    position: sticky;
+    top: calc(var(--navbar-height) + 20px);
+    padding: 26px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(11, 31, 75, 0.12);
+}
+
+.booking-summary h2 {
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.summary-flight {
+    margin-top: 18px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--blue-light);
+}
+
+.summary-airline {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.summary-airline small {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.summary-times {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.summary-times strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.summary-times span {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.summary-line {
+    position: relative;
+    height: 2px;
+    background: #9db7e8;
+}
+
+.summary-line i {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    padding: 0 6px;
+    background: var(--blue-light);
+    font-size: 13px;
+    color: var(--blue);
+    transform: translate(-50%, -50%);
+}
+
+.summary-stops {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    color: #16a34a;
+}
+
+.summary-stops.via {
+    color: #d97706;
+}
+
+.summary-block {
+    padding-top: 20px;
+    margin-top: 20px;
+    border-top: 1px solid var(--border);
+}
+
+.summary-block h3 {
+    margin-bottom: 12px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.summary-passenger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+.summary-passenger div {
+    display: flex;
+    flex-direction: column;
+}
+
+.summary-passenger small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.summary-passenger strong {
+    font-size: 15px;
+    color: var(--blue);
+}
+
+.summary-passenger strong.empty {
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.price-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.price-line.total {
+    padding-top: 12px;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.continue-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    background: var(--blue);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    transition: background 0.2s ease;
+}
+
+.continue-btn:hover {
+    background: var(--blue-dark);
+}
+
+.continue-btn.disabled {
+    background: #cbd5e1;
+    pointer-events: none;
+}
+
+.continue-hint {
+    margin-top: 10px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--muted);
+}
+
+.continue-hint.hidden {
+    display: none;
+}
+
+@media (max-width: 1100px) {
+    .seats-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .booking-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 900px) {
+    .seats-head {
+        padding: 24px 0 70px;
+    }
+
+    .seats-head-inner {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .seats-title h1 {
+        font-size: 26px;
+    }
+}
+
+@media (max-width: 640px) {
+    .seats-head .container,
+    .seats.container {
+        padding: 0 16px;
+    }
+
+    .seat-panel {
+        padding: 18px 12px;
+    }
+
+    .cabin {
+        padding: 22px 14px 18px;
+        border-radius: 120px 120px 28px 28px;
+    }
+
+    .column-heads,
+    .seat-row {
+        grid-template-columns: repeat(3, 34px) 22px repeat(3, 34px);
+        gap: 4px;
+    }
+
+    .seat {
+        width: 34px;
+        height: 34px;
+    }
+
+    .exit-sign.left {
+        left: -10px;
+    }
+
+    .exit-sign.right {
+        right: -10px;
+    }
+
+    .seat-row.exit-row {
+        margin-top: 30px;
+    }
+
+    .exit-sign {
+        top: -16px;
+        transform: none;
+    }
+}
