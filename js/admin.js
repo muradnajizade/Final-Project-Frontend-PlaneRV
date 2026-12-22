@@ -14,7 +14,10 @@ const translations = {
         "fl.active": "Active",
         "fl.cancelled": "Cancelled",
         "fl.edit": "Edit",
-        "fl.delete": "Delete"
+        "fl.delete": "Delete",
+        "fl.search": "Search by flight, airline or city",
+        "fl.all": "All statuses",
+        "fl.add": "Add flight"
     },
     az: {
         "ad.flights": "Reyslər",
@@ -31,7 +34,10 @@ const translations = {
         "fl.active": "Aktiv",
         "fl.cancelled": "Ləğv edilib",
         "fl.edit": "Redaktə et",
-        "fl.delete": "Sil"
+        "fl.delete": "Sil",
+        "fl.search": "Reys, aviaşirkət və ya şəhər üzrə axtar",
+        "fl.all": "Bütün statuslar",
+        "fl.add": "Reys əlavə et"
     },
     ru: {
         "ad.flights": "Рейсы",
@@ -48,7 +54,10 @@ const translations = {
         "fl.active": "Активен",
         "fl.cancelled": "Отменён",
         "fl.edit": "Изменить",
-        "fl.delete": "Удалить"
+        "fl.delete": "Удалить",
+        "fl.search": "Поиск по рейсу, авиакомпании или городу",
+        "fl.all": "Все статусы",
+        "fl.add": "Добавить рейс"
     }
 };
 
@@ -62,6 +71,9 @@ const languageLabels = { en: "English", az: "Azərbaycan", ru: "Русский" 
 
 const flightRows = document.getElementById("flightRows");
 const flightEmpty = document.getElementById("flightEmpty");
+const flightSearch = document.getElementById("flightSearch");
+const flightFilter = document.getElementById("flightFilter");
+const addFlightBtn = document.getElementById("addFlightBtn");
 
 const langBox = document.getElementById("adLang");
 const langToggle = document.getElementById("adLangToggle");
@@ -150,10 +162,24 @@ function saveFlights() {
     }
 }
 
+function getVisibleFlights() {
+    const labels = cityLabels[currentLang];
+    const query = flightSearch.value.trim().toLowerCase();
+    const status = flightFilter.value;
+    return flights.filter(function (flight) {
+        if (status !== "all" && flight.status !== status) {
+            return false;
+        }
+        const text = [flight.number, flight.airline, flight.from, flight.to, labels[flight.from], labels[flight.to]].join(" ").toLowerCase();
+        return text.indexOf(query) !== -1;
+    });
+}
+
 function renderFlights() {
     const labels = cityLabels[currentLang];
+    const visible = getVisibleFlights();
     flightRows.innerHTML = "";
-    flights.forEach(function (flight) {
+    visible.forEach(function (flight) {
         const row = document.createElement("tr");
         row.innerHTML =
             '<td class="ad-strong">' + flight.number + "</td>" +
@@ -168,7 +194,7 @@ function renderFlights() {
             "</div></td>";
         flightRows.appendChild(row);
     });
-    flightEmpty.classList.toggle("hidden", flights.length > 0);
+    flightEmpty.classList.toggle("hidden", visible.length > 0);
 }
 
 function toggleLangMenu(event) {
@@ -192,5 +218,8 @@ document.addEventListener("click", closeLangMenu);
 langOptions.forEach(function (option) {
     option.addEventListener("click", chooseLanguage);
 });
+
+flightSearch.addEventListener("input", renderFlights);
+flightFilter.addEventListener("change", renderFlights);
 
 applyLanguage(currentLang);

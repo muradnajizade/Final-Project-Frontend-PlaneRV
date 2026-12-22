@@ -68,6 +68,21 @@
 
             <main class="ad-content" id="adContent">
                 <section class="ad-panel" id="flightsPanel">
+                    <div class="ad-toolbar">
+                        <div class="ad-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="flightSearch" data-i18n-placeholder="fl.search" placeholder="Search by flight, airline or city">
+                        </div>
+                        <select class="ad-select" id="flightFilter">
+                            <option value="all" data-i18n="fl.all">All statuses</option>
+                            <option value="active" data-i18n="fl.active">Active</option>
+                            <option value="cancelled" data-i18n="fl.cancelled">Cancelled</option>
+                        </select>
+                        <button type="button" class="ad-primary" id="addFlightBtn">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="fl.add">Add flight</span>
+                        </button>
+                    </div>
                     <div class="ad-card">
                         <div class="ad-table-wrap">
                             <table class="ad-table">
