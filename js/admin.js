@@ -28,7 +28,9 @@ const translations = {
         "fl.errNumberUsed": "This flight number already exists.",
         "fl.errAircraft": "Enter the aircraft model.",
         "fl.errPrice": "Enter a price greater than 0.",
-        "fl.errSame": "Origin and destination cannot be the same."
+        "fl.errSame": "Origin and destination cannot be the same.",
+        "fl.deleteTitle": "Delete flight?",
+        "fl.deleteText": "Flight {number} ({from} → {to}) will be removed permanently."
     },
     az: {
         "ad.flights": "Reyslər",
@@ -59,7 +61,9 @@ const translations = {
         "fl.errNumberUsed": "Bu reys nömrəsi artıq mövcuddur.",
         "fl.errAircraft": "Təyyarə modelini daxil edin.",
         "fl.errPrice": "0-dan böyük qiymət daxil edin.",
-        "fl.errSame": "Haradan və Hara eyni ola bilməz."
+        "fl.errSame": "Haradan və Hara eyni ola bilməz.",
+        "fl.deleteTitle": "Reys silinsin?",
+        "fl.deleteText": "Reys {number} ({from} → {to}) həmişəlik silinəcək."
     },
     ru: {
         "ad.flights": "Рейсы",
@@ -90,7 +94,9 @@ const translations = {
         "fl.errNumberUsed": "Такой номер рейса уже существует.",
         "fl.errAircraft": "Введите модель самолёта.",
         "fl.errPrice": "Введите цену больше 0.",
-        "fl.errSame": "Пункты вылета и прилёта не могут совпадать."
+        "fl.errSame": "Пункты вылета и прилёта не могут совпадать.",
+        "fl.deleteTitle": "Удалить рейс?",
+        "fl.deleteText": "Рейс {number} ({from} → {to}) будет удалён безвозвратно."
     }
 };
 
@@ -119,8 +125,13 @@ const fTo = document.getElementById("fTo");
 const fAircraft = document.getElementById("fAircraft");
 const fPrice = document.getElementById("fPrice");
 const fStatus = document.getElementById("fStatus");
+const deleteModal = document.getElementById("deleteModal");
+const deleteText = document.getElementById("deleteText");
+const cancelDeleteBtn = document.getElementById("cancelDelete");
+const confirmDeleteBtn = document.getElementById("confirmDelete");
 
 let editingId = null;
+let deletingId = null;
 
 const langBox = document.getElementById("adLang");
 const langToggle = document.getElementById("adLangToggle");
@@ -335,7 +346,37 @@ function submitFlight(event) {
     renderFlights();
 }
 
+function fillDeleteText() {
+    const flight = flights.find(function (item) { return item.id === deletingId; });
+    if (flight) {
+        deleteText.textContent = t("fl.deleteText", { number: flight.number, from: flight.from, to: flight.to });
+    }
+}
+
+function openDeleteModal(id) {
+    deletingId = id;
+    fillDeleteText();
+    deleteModal.classList.remove("hidden");
+}
+
+function closeDeleteModal() {
+    deleteModal.classList.add("hidden");
+    deletingId = null;
+}
+
+function confirmDelete() {
+    flights = flights.filter(function (flight) { return flight.id !== deletingId; });
+    saveFlights();
+    closeDeleteModal();
+    renderFlights();
+}
+
 function handleRowClick(event) {
+    const deleteButton = event.target.closest("[data-delete]");
+    if (deleteButton) {
+        openDeleteModal(Number(deleteButton.dataset.delete));
+        return;
+    }
     const editButton = event.target.closest("[data-edit]");
     if (editButton) {
         const id = Number(editButton.dataset.edit);
@@ -400,6 +441,14 @@ flightModal.addEventListener("click", function (event) {
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         closeFlightModal();
+        closeDeleteModal();
+    }
+});
+cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+confirmDeleteBtn.addEventListener("click", confirmDelete);
+deleteModal.addEventListener("click", function (event) {
+    if (event.target === deleteModal) {
+        closeDeleteModal();
     }
 });
 flightForm.addEventListener("submit", submitFlight);

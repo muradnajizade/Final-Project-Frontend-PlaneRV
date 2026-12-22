@@ -551,3 +551,54 @@ button {
 .ad-secondary:hover {
     background: var(--bg);
 }
+
+.ad-confirm {
+    max-width: 420px;
+    padding: 32px 28px 28px;
+    text-align: center;
+}
+
+.ad-confirm-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: #fef2f2;
+    font-size: 22px;
+    color: #dc2626;
+}
+
+.ad-confirm h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.ad-confirm p {
+    margin-top: 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+
+.ad-confirm .ad-modal-foot {
+    justify-content: center;
+    margin-top: 24px;
+}
+
+.ad-danger {
+    height: 46px;
+    padding: 0 22px;
+    border-radius: var(--radius);
+    background: #dc2626;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    transition: background 0.2s;
+}
+
+.ad-danger:hover {
+    background: #b91c1c;
+}
