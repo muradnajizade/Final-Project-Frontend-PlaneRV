@@ -17,7 +17,18 @@ const translations = {
         "fl.delete": "Delete",
         "fl.search": "Search by flight, airline or city",
         "fl.all": "All statuses",
-        "fl.add": "Add flight"
+        "fl.add": "Add flight",
+        "fl.addTitle": "Add flight",
+        "fl.editTitle": "Edit flight",
+        "fl.from": "From",
+        "fl.to": "To",
+        "ad.cancel": "Cancel",
+        "ad.save": "Save",
+        "fl.errNumber": "Enter a flight number like JW 101.",
+        "fl.errNumberUsed": "This flight number already exists.",
+        "fl.errAircraft": "Enter the aircraft model.",
+        "fl.errPrice": "Enter a price greater than 0.",
+        "fl.errSame": "Origin and destination cannot be the same."
     },
     az: {
         "ad.flights": "Reyslər",
@@ -37,7 +48,18 @@ const translations = {
         "fl.delete": "Sil",
         "fl.search": "Reys, aviaşirkət və ya şəhər üzrə axtar",
         "fl.all": "Bütün statuslar",
-        "fl.add": "Reys əlavə et"
+        "fl.add": "Reys əlavə et",
+        "fl.addTitle": "Reys əlavə et",
+        "fl.editTitle": "Reysi redaktə et",
+        "fl.from": "Haradan",
+        "fl.to": "Hara",
+        "ad.cancel": "Ləğv et",
+        "ad.save": "Yadda saxla",
+        "fl.errNumber": "Reys nömrəsini JW 101 formatında daxil edin.",
+        "fl.errNumberUsed": "Bu reys nömrəsi artıq mövcuddur.",
+        "fl.errAircraft": "Təyyarə modelini daxil edin.",
+        "fl.errPrice": "0-dan böyük qiymət daxil edin.",
+        "fl.errSame": "Haradan və Hara eyni ola bilməz."
     },
     ru: {
         "ad.flights": "Рейсы",
@@ -57,7 +79,18 @@ const translations = {
         "fl.delete": "Удалить",
         "fl.search": "Поиск по рейсу, авиакомпании или городу",
         "fl.all": "Все статусы",
-        "fl.add": "Добавить рейс"
+        "fl.add": "Добавить рейс",
+        "fl.addTitle": "Добавить рейс",
+        "fl.editTitle": "Изменить рейс",
+        "fl.from": "Откуда",
+        "fl.to": "Куда",
+        "ad.cancel": "Отмена",
+        "ad.save": "Сохранить",
+        "fl.errNumber": "Введите номер рейса, например JW 101.",
+        "fl.errNumberUsed": "Такой номер рейса уже существует.",
+        "fl.errAircraft": "Введите модель самолёта.",
+        "fl.errPrice": "Введите цену больше 0.",
+        "fl.errSame": "Пункты вылета и прилёта не могут совпадать."
     }
 };
 
@@ -74,6 +107,20 @@ const flightEmpty = document.getElementById("flightEmpty");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
+const flightModal = document.getElementById("flightModal");
+const flightModalTitle = document.getElementById("flightModalTitle");
+const flightForm = document.getElementById("flightForm");
+const closeFlightModalBtn = document.getElementById("closeFlightModal");
+const cancelFlightModalBtn = document.getElementById("cancelFlightModal");
+const fNumber = document.getElementById("fNumber");
+const fAirline = document.getElementById("fAirline");
+const fFrom = document.getElementById("fFrom");
+const fTo = document.getElementById("fTo");
+const fAircraft = document.getElementById("fAircraft");
+const fPrice = document.getElementById("fPrice");
+const fStatus = document.getElementById("fStatus");
+
+let editingId = null;
 
 const langBox = document.getElementById("adLang");
 const langToggle = document.getElementById("adLangToggle");
@@ -175,6 +222,127 @@ function getVisibleFlights() {
     });
 }
 
+function renderCityOptions() {
+    const labels = cityLabels[currentLang];
+    [fFrom, fTo].forEach(function (select) {
+        select.querySelectorAll("option").forEach(function (option) {
+            option.textContent = labels[option.value] + " (" + option.value + ")";
+        });
+    });
+}
+
+function setError(name, key) {
+    const box = document.querySelector('.ad-error[data-for="' + name + '"]');
+    box.parentElement.classList.toggle("invalid", Boolean(key));
+    if (key) {
+        box.dataset.i18n = key;
+        box.textContent = t(key);
+    } else {
+        delete box.dataset.i18n;
+        box.textContent = "";
+    }
+}
+
+function refreshErrors() {
+    document.querySelectorAll(".ad-error[data-i18n]").forEach(function (box) {
+        box.textContent = t(box.dataset.i18n);
+    });
+}
+
+function clearErrors() {
+    ["number", "airline", "from", "to", "aircraft", "price"].forEach(function (name) {
+        setError(name, "");
+    });
+}
+
+function openFlightModal(flight) {
+    clearErrors();
+    editingId = flight ? flight.id : null;
+    flightModalTitle.textContent = t(flight ? "fl.editTitle" : "fl.addTitle");
+    fNumber.value = flight ? flight.number : "";
+    fAirline.value = flight ? flight.airline : fAirline.options[0].value;
+    fFrom.value = flight ? flight.from : "GYD";
+    fTo.value = flight ? flight.to : "IST";
+    fAircraft.value = flight ? flight.aircraft : "";
+    fPrice.value = flight ? flight.price : "";
+    fStatus.value = flight ? flight.status : "active";
+    flightModal.classList.remove("hidden");
+    fNumber.focus();
+}
+
+function closeFlightModal() {
+    flightModal.classList.add("hidden");
+    editingId = null;
+}
+
+function normalizeNumber(value) {
+    const clean = value.trim().toUpperCase().replace(/\s+/g, "");
+    const match = clean.match(/^([A-Z0-9]{2})(\d{1,4})$/);
+    return match ? match[1] + " " + match[2] : "";
+}
+
+function validateFlight() {
+    clearErrors();
+    let valid = true;
+    const number = normalizeNumber(fNumber.value);
+    if (!number) {
+        setError("number", "fl.errNumber");
+        valid = false;
+    } else if (flights.some(function (flight) { return flight.number === number && flight.id !== editingId; })) {
+        setError("number", "fl.errNumberUsed");
+        valid = false;
+    }
+    if (fFrom.value === fTo.value) {
+        setError("to", "fl.errSame");
+        valid = false;
+    }
+    if (fAircraft.value.trim().length < 2) {
+        setError("aircraft", "fl.errAircraft");
+        valid = false;
+    }
+    const price = Number(fPrice.value);
+    if (!fPrice.value || !(price > 0)) {
+        setError("price", "fl.errPrice");
+        valid = false;
+    }
+    return valid;
+}
+
+function submitFlight(event) {
+    event.preventDefault();
+    if (!validateFlight()) {
+        return;
+    }
+    const data = {
+        number: normalizeNumber(fNumber.value),
+        airline: fAirline.value,
+        from: fFrom.value,
+        to: fTo.value,
+        aircraft: fAircraft.value.trim(),
+        price: Math.round(Number(fPrice.value)),
+        status: fStatus.value
+    };
+    if (editingId === null) {
+        const nextId = flights.reduce(function (max, flight) { return Math.max(max, flight.id); }, 0) + 1;
+        flights.push(Object.assign({ id: nextId }, data));
+    } else {
+        flights = flights.map(function (flight) {
+            return flight.id === editingId ? Object.assign({ id: editingId }, data) : flight;
+        });
+    }
+    saveFlights();
+    closeFlightModal();
+    renderFlights();
+}
+
+function handleRowClick(event) {
+    const editButton = event.target.closest("[data-edit]");
+    if (editButton) {
+        const id = Number(editButton.dataset.edit);
+        openFlightModal(flights.find(function (flight) { return flight.id === id; }));
+    }
+}
+
 function renderFlights() {
     const labels = cityLabels[currentLang];
     const visible = getVisibleFlights();
@@ -219,6 +387,23 @@ langOptions.forEach(function (option) {
     option.addEventListener("click", chooseLanguage);
 });
 
+addFlightBtn.addEventListener("click", function () {
+    openFlightModal(null);
+});
+closeFlightModalBtn.addEventListener("click", closeFlightModal);
+cancelFlightModalBtn.addEventListener("click", closeFlightModal);
+flightModal.addEventListener("click", function (event) {
+    if (event.target === flightModal) {
+        closeFlightModal();
+    }
+});
+document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") {
+        closeFlightModal();
+    }
+});
+flightForm.addEventListener("submit", submitFlight);
+flightRows.addEventListener("click", handleRowClick);
 flightSearch.addEventListener("input", renderFlights);
 flightFilter.addEventListener("change", renderFlights);
 
