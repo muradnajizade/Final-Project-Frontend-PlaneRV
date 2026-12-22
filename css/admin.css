@@ -442,3 +442,112 @@ button {
 .ad-primary:hover {
     background: var(--blue-dark);
 }
+
+.ad-overlay {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(7, 22, 58, 0.55);
+    z-index: 100;
+}
+
+.ad-modal {
+    width: 100%;
+    max-width: 640px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--white);
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(7, 22, 58, 0.35);
+}
+
+.ad-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 28px;
+    border-bottom: 1px solid var(--border);
+}
+
+.ad-modal-head h2 {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+#flightForm {
+    padding: 24px 28px 28px;
+}
+
+.ad-form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.ad-field label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.ad-field input,
+.ad-field select {
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--white);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ad-field input:focus,
+.ad-field select:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.ad-field.invalid input,
+.ad-field.invalid select {
+    border-color: #dc2626;
+}
+
+.ad-error {
+    display: block;
+    min-height: 16px;
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+.ad-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.ad-secondary {
+    height: 46px;
+    padding: 0 22px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    transition: background 0.2s;
+}
+
+.ad-secondary:hover {
+    background: var(--bg);
+}

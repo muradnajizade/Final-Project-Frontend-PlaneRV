@@ -110,6 +110,60 @@
         </div>
     </div>
 
+    <div class="ad-overlay hidden" id="flightModal">
+        <div class="ad-modal" role="dialog" aria-modal="true">
+            <div class="ad-modal-head">
+                <h2 id="flightModalTitle" data-i18n="fl.addTitle">Add flight</h2>
+                <button type="button" class="ad-icon-btn" id="closeFlightModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="flightForm" novalidate>
+                <div class="ad-form-grid">
+                    <div class="ad-field">
+                        <label for="fNumber" data-i18n="fl.number">Flight</label>
+                        <input type="text" id="fNumber" placeholder="JW 101">
+                        <span class="ad-error" data-for="number"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fAirline" data-i18n="fl.airline">Airline</label>
+                        <select id="fAirline"><option value="JetWay Air">JetWay Air</option><option value="Caspian Wings">Caspian Wings</option><option value="Silk Road Airways">Silk Road Airways</option><option value="Anatolia Jet">Anatolia Jet</option><option value="Gulf Stream Air">Gulf Stream Air</option></select>
+                        <span class="ad-error" data-for="airline"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fFrom" data-i18n="fl.from">From</label>
+                        <select id="fFrom"><option value="GYD"></option><option value="IST"></option><option value="DXB"></option><option value="LHR"></option><option value="TBS"></option><option value="CDG"></option><option value="FCO"></option><option value="SVO"></option><option value="JFK"></option><option value="AYT"></option><option value="BER"></option><option value="ALA"></option><option value="DOH"></option></select>
+                        <span class="ad-error" data-for="from"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fTo" data-i18n="fl.to">To</label>
+                        <select id="fTo"><option value="GYD"></option><option value="IST"></option><option value="DXB"></option><option value="LHR"></option><option value="TBS"></option><option value="CDG"></option><option value="FCO"></option><option value="SVO"></option><option value="JFK"></option><option value="AYT"></option><option value="BER"></option><option value="ALA"></option><option value="DOH"></option></select>
+                        <span class="ad-error" data-for="to"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fAircraft" data-i18n="fl.aircraft">Aircraft</label>
+                        <input type="text" id="fAircraft" placeholder="Airbus A320">
+                        <span class="ad-error" data-for="aircraft"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fPrice"><span data-i18n="fl.price">Base price</span> (₼)</label>
+                        <input type="number" id="fPrice" min="1" step="1" placeholder="150">
+                        <span class="ad-error" data-for="price"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fStatus" data-i18n="fl.status">Status</label>
+                        <select id="fStatus">
+                            <option value="active" data-i18n="fl.active">Active</option>
+                            <option value="cancelled" data-i18n="fl.cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ad-modal-foot">
+                    <button type="button" class="ad-secondary" id="cancelFlightModal" data-i18n="ad.cancel">Cancel</button>
+                    <button type="submit" class="ad-primary" data-i18n="ad.save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script src="js/admin.js"></script>
 </body>
 </html>
