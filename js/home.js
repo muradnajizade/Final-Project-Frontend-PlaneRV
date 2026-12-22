@@ -40,6 +40,7 @@ const translations = {
         "manage.lastName": "Last Name",
         "manage.lastNamePlaceholder": "As on your booking",
         "manage.button": "Find Booking",
+        "manage.notFound": "No booking found. Check your code and last name.",
         "destinations.title": "Popular Destinations",
         "destinations.from": "From",
         "offers.title": "Special Offers",
@@ -128,6 +129,7 @@ const translations = {
         "manage.lastName": "Soyad",
         "manage.lastNamePlaceholder": "Rezervasiyada olduğu kimi",
         "manage.button": "Rezervasiyanı tap",
+        "manage.notFound": "Rezervasiya tapılmadı. Kodu və soyadı yoxlayın.",
         "destinations.title": "Populyar istiqamətlər",
         "destinations.from": "Başlayan",
         "offers.title": "Xüsusi təkliflər",
@@ -216,6 +218,7 @@ const translations = {
         "manage.lastName": "Фамилия",
         "manage.lastNamePlaceholder": "Как в бронировании",
         "manage.button": "Найти бронирование",
+        "manage.notFound": "Бронирование не найдено. Проверьте код и фамилию.",
         "destinations.title": "Популярные направления",
         "destinations.from": "От",
         "offers.title": "Специальные предложения",
@@ -815,9 +818,47 @@ function showManageTab() {
     searchForm.classList.add("hidden");
 }
 
+const manageError = document.getElementById("manageError");
+
+function loadStoredBookings() {
+    try {
+        return JSON.parse(localStorage.getItem("jetwayBookings")) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function normalizeName(value) {
+    return value.trim().toLocaleLowerCase();
+}
+
+function findBooking(code, lastName) {
+    return loadStoredBookings().find(function (booking) {
+        return booking.pnr === code && booking.travellers.some(function (traveller) {
+            return normalizeName(traveller.lastName) === lastName;
+        });
+    });
+}
+
 function submitManageForm(event) {
     event.preventDefault();
+    const code = document.getElementById("bookingCode").value.trim().toUpperCase();
+    const lastName = normalizeName(document.getElementById("lastName").value);
+    const booking = findBooking(code, lastName);
+    if (!booking) {
+        manageError.classList.remove("hidden");
+        return;
+    }
+    manageError.classList.add("hidden");
+    window.location.href = "confirmation.html?pnr=" + booking.pnr;
 }
+
+function hideManageError() {
+    manageError.classList.add("hidden");
+}
+
+document.getElementById("bookingCode").addEventListener("input", hideManageError);
+document.getElementById("lastName").addEventListener("input", hideManageError);
 
 tabFlights.addEventListener("click", showFlightsTab);
 tabManage.addEventListener("click", showManageTab);
