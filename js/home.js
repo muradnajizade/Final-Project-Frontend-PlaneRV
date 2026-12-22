@@ -860,6 +860,10 @@ function hideManageError() {
 document.getElementById("bookingCode").addEventListener("input", hideManageError);
 document.getElementById("lastName").addEventListener("input", hideManageError);
 
+if (new URLSearchParams(window.location.search).get("tab") === "manage") {
+    showManageTab();
+}
+
 tabFlights.addEventListener("click", showFlightsTab);
 tabManage.addEventListener("click", showManageTab);
 manageForm.addEventListener("submit", submitManageForm);
