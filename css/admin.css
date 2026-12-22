@@ -602,3 +602,33 @@ button {
 .ad-danger:hover {
     background: #b91c1c;
 }
+
+.ad-toast {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    background: var(--navy);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--white);
+    box-shadow: 0 14px 34px rgba(11, 31, 75, 0.3);
+    opacity: 0;
+    transform: translateY(16px);
+    pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+    z-index: 200;
+}
+
+.ad-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.ad-toast i {
+    color: #4ade80;
+}

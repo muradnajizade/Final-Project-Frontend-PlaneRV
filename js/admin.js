@@ -30,7 +30,10 @@ const translations = {
         "fl.errPrice": "Enter a price greater than 0.",
         "fl.errSame": "Origin and destination cannot be the same.",
         "fl.deleteTitle": "Delete flight?",
-        "fl.deleteText": "Flight {number} ({from} → {to}) will be removed permanently."
+        "fl.deleteText": "Flight {number} ({from} → {to}) will be removed permanently.",
+        "fl.added": "Flight added.",
+        "fl.updated": "Flight updated.",
+        "fl.deleted": "Flight deleted."
     },
     az: {
         "ad.flights": "Reyslər",
@@ -63,7 +66,10 @@ const translations = {
         "fl.errPrice": "0-dan böyük qiymət daxil edin.",
         "fl.errSame": "Haradan və Hara eyni ola bilməz.",
         "fl.deleteTitle": "Reys silinsin?",
-        "fl.deleteText": "Reys {number} ({from} → {to}) həmişəlik silinəcək."
+        "fl.deleteText": "Reys {number} ({from} → {to}) həmişəlik silinəcək.",
+        "fl.added": "Reys əlavə edildi.",
+        "fl.updated": "Reys yeniləndi.",
+        "fl.deleted": "Reys silindi."
     },
     ru: {
         "ad.flights": "Рейсы",
@@ -96,7 +102,10 @@ const translations = {
         "fl.errPrice": "Введите цену больше 0.",
         "fl.errSame": "Пункты вылета и прилёта не могут совпадать.",
         "fl.deleteTitle": "Удалить рейс?",
-        "fl.deleteText": "Рейс {number} ({from} → {to}) будет удалён безвозвратно."
+        "fl.deleteText": "Рейс {number} ({from} → {to}) будет удалён безвозвратно.",
+        "fl.added": "Рейс добавлен.",
+        "fl.updated": "Рейс обновлён.",
+        "fl.deleted": "Рейс удалён."
     }
 };
 
@@ -125,11 +134,13 @@ const fTo = document.getElementById("fTo");
 const fAircraft = document.getElementById("fAircraft");
 const fPrice = document.getElementById("fPrice");
 const fStatus = document.getElementById("fStatus");
+const adToast = document.getElementById("adToast");
 const deleteModal = document.getElementById("deleteModal");
 const deleteText = document.getElementById("deleteText");
 const cancelDeleteBtn = document.getElementById("cancelDelete");
 const confirmDeleteBtn = document.getElementById("confirmDelete");
 
+let toastTimer = null;
 let editingId = null;
 let deletingId = null;
 
@@ -333,6 +344,7 @@ function submitFlight(event) {
         price: Math.round(Number(fPrice.value)),
         status: fStatus.value
     };
+    const message = editingId === null ? "fl.added" : "fl.updated";
     if (editingId === null) {
         const nextId = flights.reduce(function (max, flight) { return Math.max(max, flight.id); }, 0) + 1;
         flights.push(Object.assign({ id: nextId }, data));
@@ -344,6 +356,16 @@ function submitFlight(event) {
     saveFlights();
     closeFlightModal();
     renderFlights();
+    showToast(message);
+}
+
+function showToast(key) {
+    adToast.innerHTML = '<i class="fa-solid fa-circle-check"></i><span>' + t(key) + "</span>";
+    adToast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+        adToast.classList.remove("show");
+    }, 2500);
 }
 
 function fillDeleteText() {
@@ -369,6 +391,7 @@ function confirmDelete() {
     saveFlights();
     closeDeleteModal();
     renderFlights();
+    showToast("fl.deleted");
 }
 
 function handleRowClick(event) {
