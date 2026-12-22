@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - JetWay</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div class="ad-shell">
+        <div class="ad-backdrop" id="adBackdrop"></div>
+        <aside class="ad-sidebar" id="adSidebar">
+            <a href="home.html" class="ad-logo">
+                <img src="assets/img/logo.png" alt="JetWay logo">
+            </a>
+            <nav class="ad-menu">
+                <button type="button" class="ad-menu-item active" data-section="flights">
+                    <i class="fa-solid fa-plane-departure"></i>
+                    <span data-i18n="ad.flights">Flights</span>
+                </button>
+            </nav>
+            <a href="home.html" class="ad-back">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span data-i18n="ad.back">Back to website</span>
+            </a>
+        </aside>
+
+        <div class="ad-main">
+            <header class="ad-topbar">
+                <button type="button" class="ad-burger" id="adBurger" aria-label="Menu">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h1 class="ad-page-title" id="adTitle" data-i18n="ad.flights">Flights</h1>
+                <div class="ad-lang" id="adLang">
+                    <button type="button" class="ad-lang-toggle" id="adLangToggle">
+                        <span id="adLangCurrent">English</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <ul class="ad-lang-menu">
+                        <li>
+                            <button type="button" class="ad-lang-option" data-lang="az">
+                                <img src="assets/img/Flag 1 image Aze.svg" alt="Azərbaycan">
+                                <span>Azərbaycan</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="ad-lang-option" data-lang="en">
+                                <img src="assets/img/Flag 2 English.webp" alt="English">
+                                <span>English</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="ad-lang-option" data-lang="ru">
+                                <img src="assets/img/Flag 3 Rus.webp" alt="Русский">
+                                <span>Русский</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="ad-user">
+                    <span class="ad-avatar"><i class="fa-solid fa-user-shield"></i></span>
+                    <span data-i18n="ad.admin">Admin</span>
+                </div>
+            </header>
+
+            <main class="ad-content" id="adContent">
+                <section class="ad-panel" id="flightsPanel">
+                    <div class="ad-toolbar">
+                        <div class="ad-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="flightSearch" data-i18n-placeholder="fl.search" placeholder="Search by flight, airline or city">
+                        </div>
+                        <select class="ad-select" id="flightFilter">
+                            <option value="all" data-i18n="fl.all">All statuses</option>
+                            <option value="active" data-i18n="fl.active">Active</option>
+                            <option value="cancelled" data-i18n="fl.cancelled">Cancelled</option>
+                        </select>
+                        <button type="button" class="ad-primary" id="addFlightBtn">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="fl.add">Add flight</span>
+                        </button>
+                    </div>
+                    <div class="ad-card">
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="fl.number">Flight</th>
+                                        <th data-i18n="fl.airline">Airline</th>
+                                        <th data-i18n="fl.route">Route</th>
+                                        <th data-i18n="fl.aircraft">Aircraft</th>
+                                        <th data-i18n="fl.price">Base price</th>
+                                        <th data-i18n="fl.status">Status</th>
+                                        <th data-i18n="fl.actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="flightRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="ad-empty hidden" id="flightEmpty">
+                            <i class="fa-solid fa-plane-slash"></i>
+                            <p data-i18n="fl.empty">No flights found.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <div class="ad-overlay hidden" id="flightModal">
+        <div class="ad-modal" role="dialog" aria-modal="true">
+            <div class="ad-modal-head">
+                <h2 id="flightModalTitle" data-i18n="fl.addTitle">Add flight</h2>
+                <button type="button" class="ad-icon-btn" id="closeFlightModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="flightForm" novalidate>
+                <div class="ad-form-grid">
+                    <div class="ad-field">
+                        <label for="fNumber" data-i18n="fl.number">Flight</label>
+                        <input type="text" id="fNumber" placeholder="JW 101">
+                        <span class="ad-error" data-for="number"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fAirline" data-i18n="fl.airline">Airline</label>
+                        <select id="fAirline"><option value="JetWay Air">JetWay Air</option><option value="Caspian Wings">Caspian Wings</option><option value="Silk Road Airways">Silk Road Airways</option><option value="Anatolia Jet">Anatolia Jet</option><option value="Gulf Stream Air">Gulf Stream Air</option></select>
+                        <span class="ad-error" data-for="airline"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fFrom" data-i18n="fl.from">From</label>
+                        <select id="fFrom"><option value="GYD"></option><option value="IST"></option><option value="DXB"></option><option value="LHR"></option><option value="TBS"></option><option value="CDG"></option><option value="FCO"></option><option value="SVO"></option><option value="JFK"></option><option value="AYT"></option><option value="BER"></option><option value="ALA"></option><option value="DOH"></option></select>
+                        <span class="ad-error" data-for="from"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fTo" data-i18n="fl.to">To</label>
+                        <select id="fTo"><option value="GYD"></option><option value="IST"></option><option value="DXB"></option><option value="LHR"></option><option value="TBS"></option><option value="CDG"></option><option value="FCO"></option><option value="SVO"></option><option value="JFK"></option><option value="AYT"></option><option value="BER"></option><option value="ALA"></option><option value="DOH"></option></select>
+                        <span class="ad-error" data-for="to"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fAircraft" data-i18n="fl.aircraft">Aircraft</label>
+                        <input type="text" id="fAircraft" placeholder="Airbus A320">
+                        <span class="ad-error" data-for="aircraft"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fPrice"><span data-i18n="fl.price">Base price</span> (₼)</label>
+                        <input type="number" id="fPrice" min="1" step="1" placeholder="150">
+                        <span class="ad-error" data-for="price"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="fStatus" data-i18n="fl.status">Status</label>
+                        <select id="fStatus">
+                            <option value="active" data-i18n="fl.active">Active</option>
+                            <option value="cancelled" data-i18n="fl.cancelled">Cancelled</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ad-modal-foot">
+                    <button type="button" class="ad-secondary" id="cancelFlightModal" data-i18n="ad.cancel">Cancel</button>
+                    <button type="submit" class="ad-primary" data-i18n="ad.save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="ad-overlay hidden" id="deleteModal">
+        <div class="ad-modal ad-confirm" role="dialog" aria-modal="true">
+            <span class="ad-confirm-icon"><i class="fa-solid fa-trash"></i></span>
+            <h2 data-i18n="fl.deleteTitle">Delete flight?</h2>
+            <p id="deleteText"></p>
+            <div class="ad-modal-foot">
+                <button type="button" class="ad-secondary" id="cancelDelete" data-i18n="ad.cancel">Cancel</button>
+                <button type="button" class="ad-danger" id="confirmDelete" data-i18n="fl.delete">Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ad-toast" id="adToast"></div>
+
+    <script src="js/admin.js"></script>
+</body>
+</html>
