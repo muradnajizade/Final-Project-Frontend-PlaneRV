@@ -51,7 +51,6 @@ const translations = {
         "pd.passengers": "Passengers",
         "pd.confirm": "Confirm booking",
         "pd.noPayment": "No payment is taken. Your seats are reserved right away.",
-        "pd.demo": "Details are valid. Booking confirmation will be connected in the next step.",
         "pd.adult": "Adult {n}",
         "pd.child": "Child {n}",
         "pd.infant": "Infant {n}",
@@ -136,7 +135,6 @@ const translations = {
         "pd.passengers": "Sərnişinlər",
         "pd.confirm": "Rezervasiyanı təsdiqlə",
         "pd.noPayment": "Ödəniş tutulmur. Yerləriniz dərhal rezerv olunur.",
-        "pd.demo": "Məlumatlar düzgündür. Rezervasiya təsdiqi növbəti addımda qoşulacaq.",
         "pd.adult": "Böyük {n}",
         "pd.child": "Uşaq {n}",
         "pd.infant": "Körpə {n}",
@@ -221,7 +219,6 @@ const translations = {
         "pd.passengers": "Пассажиры",
         "pd.confirm": "Подтвердить бронирование",
         "pd.noPayment": "Оплата не взимается. Места бронируются сразу.",
-        "pd.demo": "Данные корректны. Подтверждение бронирования будет подключено на следующем шаге.",
         "pd.adult": "Взрослый {n}",
         "pd.child": "Ребёнок {n}",
         "pd.infant": "Младенец {n}",
@@ -592,7 +589,6 @@ const pdRoute = document.getElementById("pdRoute");
 const backLink = document.getElementById("backLink");
 const bookingForm = document.getElementById("bookingForm");
 const travellerCards = document.getElementById("travellerCards");
-const bookingNotice = document.getElementById("bookingNotice");
 const summaryFlight = document.getElementById("summaryFlight");
 const summaryPassengers = document.getElementById("summaryPassengers");
 const summaryPrices = document.getElementById("summaryPrices");
@@ -929,6 +925,81 @@ function checkTerms(input) {
     return true;
 }
 
+function loadBookings() {
+    try {
+        return JSON.parse(localStorage.getItem("jetwayBookings")) || [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function saveBooking(booking) {
+    const list = loadBookings();
+    list.push(booking);
+    try {
+        localStorage.setItem("jetwayBookings", JSON.stringify(list));
+    } catch (error) {
+        return;
+    }
+}
+
+function generatePnr() {
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const used = loadBookings().map(function (booking) {
+        return booking.pnr;
+    });
+    let pnr = "";
+    do {
+        pnr = "";
+        for (let i = 0; i < 6; i++) {
+            pnr += letters.charAt(Math.floor(Math.random() * letters.length));
+        }
+    } while (used.includes(pnr));
+    return pnr;
+}
+
+function collectBooking() {
+    const fares = calculateFares();
+    return {
+        pnr: generatePnr(),
+        createdAt: new Date().toISOString(),
+        status: "confirmed",
+        flight: {
+            number: flightInfo.number,
+            airline: flightInfo.airline,
+            from: flightInfo.from,
+            to: flightInfo.to,
+            date: flightInfo.date,
+            dep: flightInfo.dep,
+            arr: flightInfo.arr,
+            stops: flightInfo.stops
+        },
+        travellers: travellers.map(function (traveller, index) {
+            return {
+                type: traveller.type,
+                number: traveller.number,
+                seat: traveller.seat,
+                gender: document.getElementById("t" + index + "Gender").value,
+                firstName: document.getElementById("t" + index + "First").value.trim(),
+                lastName: document.getElementById("t" + index + "Last").value.trim(),
+                birth: document.getElementById("t" + index + "Birth").value
+            };
+        }),
+        contact: {
+            email: document.getElementById("contactEmail").value.trim(),
+            phone: document.getElementById("contactPhone").value.trim()
+        },
+        fares: {
+            adults: fares.adults,
+            children: fares.children,
+            infants: fares.infants,
+            seatFee: flightInfo.seatFee,
+            total: fares.total + flightInfo.seatFee
+        },
+        counts: { adults: flightInfo.adults, children: flightInfo.children, infants: flightInfo.infants }
+    };
+}
+
 function submitBooking(event) {
     event.preventDefault();
     const inputs = bookingForm.querySelectorAll("input, select");
@@ -943,10 +1014,13 @@ function submitBooking(event) {
     results.push(checkEmail(document.getElementById("contactEmail")));
     results.push(checkPhone(document.getElementById("contactPhone")));
     results.push(checkTerms(document.getElementById("termsCheck")));
-    const valid = !results.includes(false);
-    bookingNotice.classList.toggle("hidden", !valid);
-    const target = valid ? bookingNotice : bookingForm.querySelector(".invalid");
-    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (results.includes(false)) {
+        bookingForm.querySelector(".invalid").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+    }
+    const booking = collectBooking();
+    saveBooking(booking);
+    window.location.href = "confirmation.html?pnr=" + booking.pnr;
 }
 
 bookingForm.addEventListener("submit", submitBooking);

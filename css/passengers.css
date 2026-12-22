@@ -383,18 +383,7 @@
     cursor: pointer;
 }
 
-.form-notice {
-    padding: 12px 14px;
-    font-size: 14px;
-    color: #166534;
-    background: #ecfdf3;
-    border: 1px solid #bbf7d0;
-    border-radius: 10px;
-}
 
-.pd-form .hidden {
-    display: none;
-}
 
 @media (max-width: 1100px) {
     .pd-layout {
