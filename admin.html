@@ -66,7 +66,32 @@
                 </div>
             </header>
 
-            <main class="ad-content" id="adContent"></main>
+            <main class="ad-content" id="adContent">
+                <section class="ad-panel" id="flightsPanel">
+                    <div class="ad-card">
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="fl.number">Flight</th>
+                                        <th data-i18n="fl.airline">Airline</th>
+                                        <th data-i18n="fl.route">Route</th>
+                                        <th data-i18n="fl.aircraft">Aircraft</th>
+                                        <th data-i18n="fl.price">Base price</th>
+                                        <th data-i18n="fl.status">Status</th>
+                                        <th data-i18n="fl.actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="flightRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="ad-empty hidden" id="flightEmpty">
+                            <i class="fa-solid fa-plane-slash"></i>
+                            <p data-i18n="fl.empty">No flights found.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
         </div>
     </div>
 
