@@ -2,21 +2,66 @@ const translations = {
     en: {
         "ad.flights": "Flights",
         "ad.back": "Back to website",
-        "ad.admin": "Admin"
+        "ad.admin": "Admin",
+        "fl.number": "Flight",
+        "fl.airline": "Airline",
+        "fl.route": "Route",
+        "fl.aircraft": "Aircraft",
+        "fl.price": "Base price",
+        "fl.status": "Status",
+        "fl.actions": "Actions",
+        "fl.empty": "No flights found.",
+        "fl.active": "Active",
+        "fl.cancelled": "Cancelled",
+        "fl.edit": "Edit",
+        "fl.delete": "Delete"
     },
     az: {
         "ad.flights": "Reyslər",
         "ad.back": "Sayta qayıt",
-        "ad.admin": "Admin"
+        "ad.admin": "Admin",
+        "fl.number": "Reys",
+        "fl.airline": "Aviaşirkət",
+        "fl.route": "Marşrut",
+        "fl.aircraft": "Təyyarə",
+        "fl.price": "Baza qiyməti",
+        "fl.status": "Status",
+        "fl.actions": "Əməliyyatlar",
+        "fl.empty": "Reys tapılmadı.",
+        "fl.active": "Aktiv",
+        "fl.cancelled": "Ləğv edilib",
+        "fl.edit": "Redaktə et",
+        "fl.delete": "Sil"
     },
     ru: {
         "ad.flights": "Рейсы",
         "ad.back": "Назад на сайт",
-        "ad.admin": "Админ"
+        "ad.admin": "Админ",
+        "fl.number": "Рейс",
+        "fl.airline": "Авиакомпания",
+        "fl.route": "Маршрут",
+        "fl.aircraft": "Самолёт",
+        "fl.price": "Базовая цена",
+        "fl.status": "Статус",
+        "fl.actions": "Действия",
+        "fl.empty": "Рейсы не найдены.",
+        "fl.active": "Активен",
+        "fl.cancelled": "Отменён",
+        "fl.edit": "Изменить",
+        "fl.delete": "Удалить"
     }
 };
 
+const cityLabels = {
+    en: { GYD: "Baku", IST: "Istanbul", DXB: "Dubai", LHR: "London", TBS: "Tbilisi", CDG: "Paris", FCO: "Rome", SVO: "Moscow", JFK: "New York", AYT: "Antalya", BER: "Berlin", ALA: "Almaty", DOH: "Doha" },
+    az: { GYD: "Bakı", IST: "İstanbul", DXB: "Dubay", LHR: "London", TBS: "Tbilisi", CDG: "Paris", FCO: "Roma", SVO: "Moskva", JFK: "Nyu-York", AYT: "Antalya", BER: "Berlin", ALA: "Almatı", DOH: "Doha" },
+    ru: { GYD: "Баку", IST: "Стамбул", DXB: "Дубай", LHR: "Лондон", TBS: "Тбилиси", CDG: "Париж", FCO: "Рим", SVO: "Москва", JFK: "Нью-Йорк", AYT: "Анталья", BER: "Берлин", ALA: "Алматы", DOH: "Доха" }
+};
+
 const languageLabels = { en: "English", az: "Azərbaycan", ru: "Русский" };
+
+const flightRows = document.getElementById("flightRows");
+const flightEmpty = document.getElementById("flightEmpty");
 
 const langBox = document.getElementById("adLang");
 const langToggle = document.getElementById("adLangToggle");
@@ -69,6 +114,61 @@ function applyLanguage(lang) {
     langOptions.forEach(function (option) {
         option.classList.toggle("active", option.dataset.lang === lang);
     });
+    renderFlights();
+}
+
+const defaultFlights = [
+    { id: 1, number: "JW 101", airline: "JetWay Air", from: "GYD", to: "IST", aircraft: "Airbus A320", price: 150, status: "active" },
+    { id: 2, number: "JW 102", airline: "JetWay Air", from: "IST", to: "GYD", aircraft: "Airbus A320", price: 150, status: "active" },
+    { id: 3, number: "CW 305", airline: "Caspian Wings", from: "GYD", to: "TBS", aircraft: "Embraer E190", price: 95, status: "active" },
+    { id: 4, number: "GS 212", airline: "Gulf Stream Air", from: "GYD", to: "DXB", aircraft: "Boeing 737-800", price: 330, status: "active" },
+    { id: 5, number: "SR 410", airline: "Silk Road Airways", from: "GYD", to: "ALA", aircraft: "Airbus A321", price: 260, status: "cancelled" },
+    { id: 6, number: "AJ 520", airline: "Anatolia Jet", from: "GYD", to: "AYT", aircraft: "Boeing 737-700", price: 210, status: "active" },
+    { id: 7, number: "JW 640", airline: "JetWay Air", from: "GYD", to: "LHR", aircraft: "Boeing 787-8", price: 520, status: "active" },
+    { id: 8, number: "GS 733", airline: "Gulf Stream Air", from: "GYD", to: "DOH", aircraft: "Airbus A330", price: 380, status: "active" }
+];
+
+let flights = loadFlights();
+
+function loadFlights() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayAdminFlights"));
+        if (Array.isArray(saved)) {
+            return saved;
+        }
+    } catch (error) {
+        return defaultFlights.slice();
+    }
+    return defaultFlights.slice();
+}
+
+function saveFlights() {
+    try {
+        localStorage.setItem("jetwayAdminFlights", JSON.stringify(flights));
+    } catch (error) {
+        return;
+    }
+}
+
+function renderFlights() {
+    const labels = cityLabels[currentLang];
+    flightRows.innerHTML = "";
+    flights.forEach(function (flight) {
+        const row = document.createElement("tr");
+        row.innerHTML =
+            '<td class="ad-strong">' + flight.number + "</td>" +
+            "<td>" + flight.airline + "</td>" +
+            '<td><div class="ad-route"><span>' + labels[flight.from] + ' <small>' + flight.from + '</small></span><i class="fa-solid fa-arrow-right"></i><span>' + labels[flight.to] + ' <small>' + flight.to + "</small></span></div></td>" +
+            "<td>" + flight.aircraft + "</td>" +
+            '<td class="ad-strong">₼ ' + flight.price + "</td>" +
+            '<td><span class="ad-chip ' + flight.status + '">' + t("fl." + flight.status) + "</span></td>" +
+            '<td><div class="ad-actions">' +
+                '<button type="button" class="ad-icon-btn" data-edit="' + flight.id + '" title="' + t("fl.edit") + '"><i class="fa-solid fa-pen"></i></button>' +
+                '<button type="button" class="ad-icon-btn danger" data-delete="' + flight.id + '" title="' + t("fl.delete") + '"><i class="fa-solid fa-trash"></i></button>' +
+            "</div></td>";
+        flightRows.appendChild(row);
+    });
+    flightEmpty.classList.toggle("hidden", flights.length > 0);
 }
 
 function toggleLangMenu(event) {
