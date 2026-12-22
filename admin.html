@@ -19,12 +19,12 @@
             <nav class="ad-menu">
                 <button type="button" class="ad-menu-item active" data-section="flights">
                     <i class="fa-solid fa-plane-departure"></i>
-                    <span>Flights</span>
+                    <span data-i18n="ad.flights">Flights</span>
                 </button>
             </nav>
             <a href="home.html" class="ad-back">
                 <i class="fa-solid fa-arrow-left"></i>
-                <span>Back to website</span>
+                <span data-i18n="ad.back">Back to website</span>
             </a>
         </aside>
 
@@ -33,10 +33,36 @@
                 <button type="button" class="ad-burger" id="adBurger" aria-label="Menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <h1 class="ad-page-title">Flights</h1>
+                <h1 class="ad-page-title" id="adTitle" data-i18n="ad.flights">Flights</h1>
+                <div class="ad-lang" id="adLang">
+                    <button type="button" class="ad-lang-toggle" id="adLangToggle">
+                        <span id="adLangCurrent">English</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <ul class="ad-lang-menu">
+                        <li>
+                            <button type="button" class="ad-lang-option" data-lang="az">
+                                <img src="assets/img/Flag 1 image Aze.svg" alt="Azərbaycan">
+                                <span>Azərbaycan</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="ad-lang-option" data-lang="en">
+                                <img src="assets/img/Flag 2 English.webp" alt="English">
+                                <span>English</span>
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="ad-lang-option" data-lang="ru">
+                                <img src="assets/img/Flag 3 Rus.webp" alt="Русский">
+                                <span>Русский</span>
+                            </button>
+                        </li>
+                    </ul>
+                </div>
                 <div class="ad-user">
                     <span class="ad-avatar"><i class="fa-solid fa-user-shield"></i></span>
-                    <span>Admin</span>
+                    <span data-i18n="ad.admin">Admin</span>
                 </div>
             </header>
 

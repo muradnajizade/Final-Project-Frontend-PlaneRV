@@ -174,3 +174,72 @@ button {
 .ad-content {
     padding: 32px;
 }
+
+.ad-lang {
+    position: relative;
+}
+
+.ad-lang-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.ad-lang-toggle i {
+    font-size: 11px;
+    transition: transform 0.2s;
+}
+
+.ad-lang.open .ad-lang-toggle i {
+    transform: rotate(180deg);
+}
+
+.ad-lang-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: none;
+    min-width: 170px;
+    padding: 6px;
+    list-style: none;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(11, 31, 75, 0.14);
+}
+
+.ad-lang.open .ad-lang-menu {
+    display: block;
+}
+
+.ad-lang-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.ad-lang-option img {
+    width: 22px;
+    height: 16px;
+    border-radius: 3px;
+    object-fit: cover;
+}
+
+.ad-lang-option:hover,
+.ad-lang-option.active {
+    background: var(--blue-light);
+    color: var(--blue);
+}
