@@ -134,6 +134,9 @@ const fTo = document.getElementById("fTo");
 const fAircraft = document.getElementById("fAircraft");
 const fPrice = document.getElementById("fPrice");
 const fStatus = document.getElementById("fStatus");
+const adSidebar = document.getElementById("adSidebar");
+const adBackdrop = document.getElementById("adBackdrop");
+const adBurger = document.getElementById("adBurger");
 const adToast = document.getElementById("adToast");
 const deleteModal = document.getElementById("deleteModal");
 const deleteText = document.getElementById("deleteText");
@@ -195,7 +198,15 @@ function applyLanguage(lang) {
     langOptions.forEach(function (option) {
         option.classList.toggle("active", option.dataset.lang === lang);
     });
+    renderCityOptions();
     renderFlights();
+    if (!flightModal.classList.contains("hidden")) {
+        flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
+        refreshErrors();
+    }
+    if (!deleteModal.classList.contains("hidden")) {
+        fillDeleteText();
+    }
 }
 
 const defaultFlights = [
@@ -451,6 +462,18 @@ langOptions.forEach(function (option) {
     option.addEventListener("click", chooseLanguage);
 });
 
+function toggleSidebar() {
+    const open = adSidebar.classList.toggle("open");
+    adBackdrop.classList.toggle("show", open);
+}
+
+function closeSidebar() {
+    adSidebar.classList.remove("open");
+    adBackdrop.classList.remove("show");
+}
+
+adBurger.addEventListener("click", toggleSidebar);
+adBackdrop.addEventListener("click", closeSidebar);
 addFlightBtn.addEventListener("click", function () {
     openFlightModal(null);
 });
