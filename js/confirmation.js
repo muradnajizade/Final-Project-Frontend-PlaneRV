@@ -48,6 +48,11 @@ const translations = {
         "cf.flight": "Flight details",
         "cf.passengers": "Passengers",
         "cf.contact": "Contact information",
+        "cf.payment": "Payment",
+        "cf.method": "Payment method",
+        "cf.paymentStatus": "Status",
+        "cf.paid": "Paid",
+        "cf.paidOn": "Paid on",
         "cf.email": "Email",
         "cf.phone": "Phone number",
         "cf.priceTitle": "Price summary",
@@ -123,6 +128,11 @@ const translations = {
         "cf.flight": "Uçuş məlumatları",
         "cf.passengers": "Sərnişinlər",
         "cf.contact": "Əlaqə məlumatları",
+        "cf.payment": "Ödəniş",
+        "cf.method": "Ödəniş üsulu",
+        "cf.paymentStatus": "Status",
+        "cf.paid": "Ödənilib",
+        "cf.paidOn": "Ödəniş tarixi",
         "cf.email": "E-poçt",
         "cf.phone": "Telefon nömrəsi",
         "cf.priceTitle": "Qiymət xülasəsi",
@@ -198,6 +208,11 @@ const translations = {
         "cf.flight": "Данные рейса",
         "cf.passengers": "Пассажиры",
         "cf.contact": "Контактные данные",
+        "cf.payment": "Оплата",
+        "cf.method": "Способ оплаты",
+        "cf.paymentStatus": "Статус",
+        "cf.paid": "Оплачено",
+        "cf.paidOn": "Дата оплаты",
         "cf.email": "Эл. почта",
         "cf.phone": "Номер телефона",
         "cf.priceTitle": "Итог по стоимости",
@@ -587,6 +602,10 @@ const cfPassengers = document.getElementById("cfPassengers");
 const cfEmail = document.getElementById("cfEmail");
 const cfPhone = document.getElementById("cfPhone");
 const cfPrices = document.getElementById("cfPrices");
+const cfPaymentCard = document.getElementById("cfPaymentCard");
+const cfMethod = document.getElementById("cfMethod");
+const cfPaymentStatus = document.getElementById("cfPaymentStatus");
+const cfPaidOn = document.getElementById("cfPaidOn");
 
 function loadBookings() {
     try {
@@ -662,10 +681,24 @@ function renderPrices() {
     cfPrices.innerHTML = html;
 }
 
+function renderPayment() {
+    if (!booking.payment) {
+        cfPaymentCard.classList.add("hidden");
+        return;
+    }
+    const payment = booking.payment;
+    const paidDate = new Date(payment.paidAt);
+    cfPaymentCard.classList.remove("hidden");
+    cfMethod.textContent = payment.brand + " \u2022\u2022\u2022\u2022 " + payment.last4;
+    cfPaymentStatus.textContent = t("cf.paid");
+    cfPaidOn.textContent = paidDate.getDate() + " " + dateNames[currentLang].months[paidDate.getMonth()] + " " + paidDate.getFullYear();
+}
+
 function renderPage() {
     if (!booking) {
         return;
     }
+    renderPayment();
     renderFlight();
     renderPassengers();
     renderPrices();
