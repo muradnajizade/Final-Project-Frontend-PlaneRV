@@ -53,7 +53,6 @@ const translations = {
         "cf.paymentStatus": "Status",
         "cf.paid": "Paid",
         "cf.paidOn": "Paid on",
-        "cf.cardEnding": "ending in",
         "cf.email": "Email",
         "cf.phone": "Phone number",
         "cf.priceTitle": "Price summary",
@@ -134,7 +133,6 @@ const translations = {
         "cf.paymentStatus": "Status",
         "cf.paid": "Ödənilib",
         "cf.paidOn": "Ödəniş tarixi",
-        "cf.cardEnding": "son rəqəmlər",
         "cf.email": "E-poçt",
         "cf.phone": "Telefon nömrəsi",
         "cf.priceTitle": "Qiymət xülasəsi",
@@ -215,7 +213,6 @@ const translations = {
         "cf.paymentStatus": "Статус",
         "cf.paid": "Оплачено",
         "cf.paidOn": "Дата оплаты",
-        "cf.cardEnding": "оканчивается на",
         "cf.email": "Эл. почта",
         "cf.phone": "Номер телефона",
         "cf.priceTitle": "Итог по стоимости",
@@ -692,9 +689,9 @@ function renderPayment() {
     const payment = booking.payment;
     const paidDate = new Date(payment.paidAt);
     cfPaymentCard.classList.remove("hidden");
-    cfMethod.textContent = payment.brand + " " + t("cf.cardEnding") + " " + payment.last4;
+    cfMethod.textContent = payment.brand + " \u2022\u2022\u2022\u2022 " + payment.last4;
     cfPaymentStatus.textContent = t("cf.paid");
-    cfPaidOn.textContent = paidDate.toLocaleDateString(currentLang === "az" ? "az" : currentLang === "ru" ? "ru-RU" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+    cfPaidOn.textContent = paidDate.getDate() + " " + dateNames[currentLang].months[paidDate.getMonth()] + " " + paidDate.getFullYear();
 }
 
 function renderPage() {
