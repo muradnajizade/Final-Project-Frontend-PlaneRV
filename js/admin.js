@@ -782,6 +782,8 @@ function renderSeatMap(entry) {
 }
 
 function renderSeats() {
+    setFeeError("preferred", "");
+    setFeeError("legroom", "");
     fillSeatFlightOptions();
     if (!seatFlightId) {
         seatMap.innerHTML = '<p class="ad-seat-hint">' + t("se.noFlights") + "</p>";
@@ -818,6 +820,63 @@ function toggleSeat(event) {
     saveSeatData();
     button.classList.toggle("blocked", index === -1);
     renderSeatSummary(entry);
+}
+
+function setFeeError(name, key) {
+    const box = document.querySelector('.ad-error[data-for="fee-' + name + '"]');
+    box.parentElement.classList.toggle("invalid", Boolean(key));
+    if (key) {
+        box.dataset.i18n = key;
+        box.textContent = t(key);
+    } else {
+        delete box.dataset.i18n;
+        box.textContent = "";
+    }
+}
+
+function isValidFee(value) {
+    return value !== "" && Number(value) >= 0 && isFinite(Number(value));
+}
+
+function submitFees(event) {
+    event.preventDefault();
+    if (!seatFlightId) {
+        return;
+    }
+    setFeeError("preferred", "");
+    setFeeError("legroom", "");
+    let valid = true;
+    if (!isValidFee(feePreferred.value)) {
+        setFeeError("preferred", "se.errFee");
+        valid = false;
+    }
+    if (!isValidFee(feeLegroom.value)) {
+        setFeeError("legroom", "se.errFee");
+        valid = false;
+    }
+    if (!valid) {
+        return;
+    }
+    const entry = getSeatEntry(seatFlightId);
+    entry.fees.preferred = Math.round(Number(feePreferred.value));
+    entry.fees.legroom = Math.round(Number(feeLegroom.value));
+    saveSeatData();
+    renderSeatLegend(entry);
+    feePreferred.value = entry.fees.preferred;
+    feeLegroom.value = entry.fees.legroom;
+    showToast("se.feesSaved");
+}
+
+function unblockAllSeats() {
+    if (!seatFlightId) {
+        return;
+    }
+    const entry = getSeatEntry(seatFlightId);
+    entry.blocked = [];
+    saveSeatData();
+    renderSeatSummary(entry);
+    renderSeatMap(entry);
+    showToast("se.unblocked");
 }
 
 function setScheduleError(name, key) {
@@ -1390,6 +1449,8 @@ scheduleModal.addEventListener("click", function (event) {
 });
 scheduleForm.addEventListener("submit", submitSchedule);
 scheduleRows.addEventListener("click", handleScheduleRowClick);
+feeForm.addEventListener("submit", submitFees);
+unblockAllBtn.addEventListener("click", unblockAllSeats);
 seatFlight.addEventListener("change", chooseSeatFlight);
 seatMap.addEventListener("click", toggleSeat);
 scheduleSearch.addEventListener("input", renderSchedules);
