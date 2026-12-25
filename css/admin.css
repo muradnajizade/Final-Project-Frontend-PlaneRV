@@ -1024,3 +1024,109 @@ button {
         max-width: none;
     }
 }
+
+.ad-dash-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.ad-range {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+.ad-range-btn {
+    padding: 9px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    transition: background 0.2s, color 0.2s;
+}
+
+.ad-range-btn.active {
+    background: var(--navy);
+    color: var(--white);
+}
+
+.ad-switch {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.ad-switch input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ad-switch-track {
+    position: relative;
+    width: 40px;
+    height: 22px;
+    border-radius: 999px;
+    background: #cbd5e1;
+    transition: background 0.2s;
+}
+
+.ad-switch-track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--white);
+    transition: transform 0.2s;
+}
+
+.ad-switch input:checked + .ad-switch-track {
+    background: var(--blue);
+}
+
+.ad-switch input:checked + .ad-switch-track::after {
+    transform: translateX(18px);
+}
+
+.ad-switch input:focus-visible + .ad-switch-track {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.ad-dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.ad-chart-card {
+    padding: 22px 24px;
+}
+
+.ad-chart-card.wide {
+    grid-column: 1 / -1;
+}
+
+.ad-chart-card h3 {
+    margin-bottom: 18px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.ad-chart-card .ad-table-wrap {
+    margin: 0 -24px -22px;
+}
