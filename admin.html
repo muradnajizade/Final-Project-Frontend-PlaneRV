@@ -22,6 +22,10 @@
                     <i class="fa-solid fa-plane-departure"></i>
                     <span data-i18n="ad.flights">Flights</span>
                 </button>
+                <button type="button" class="ad-menu-item" data-section="routes">
+                    <i class="fa-solid fa-route"></i>
+                    <span data-i18n="ad.routes">Routes</span>
+                </button>
             </nav>
             <a href="home.html" class="ad-back">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -68,7 +72,7 @@
             </header>
 
             <main class="ad-content" id="adContent">
-                <section class="ad-panel" id="flightsPanel">
+                <section class="ad-panel" id="flightsPanel" data-panel="flights">
                     <div class="ad-toolbar">
                         <div class="ad-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
@@ -104,6 +108,43 @@
                         <div class="ad-empty hidden" id="flightEmpty">
                             <i class="fa-solid fa-plane-slash"></i>
                             <p data-i18n="fl.empty">No flights found.</p>
+                        </div>
+                    </div>
+                </section>
+                <section class="ad-panel hidden" id="routesPanel" data-panel="routes">
+                    <div class="ad-toolbar">
+                        <div class="ad-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="routeSearch" data-i18n-placeholder="rt.search" placeholder="Search by city or airport code">
+                        </div>
+                        <select class="ad-select" id="routeFilter">
+                            <option value="all" data-i18n="fl.all">All statuses</option>
+                            <option value="active" data-i18n="rt.active">Active</option>
+                            <option value="inactive" data-i18n="rt.inactive">Inactive</option>
+                        </select>
+                        <button type="button" class="ad-primary" id="addRouteBtn">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="rt.add">Add route</span>
+                        </button>
+                    </div>
+                    <div class="ad-card">
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="fl.route">Route</th>
+                                        <th data-i18n="rt.distance">Distance</th>
+                                        <th data-i18n="rt.duration">Duration</th>
+                                        <th data-i18n="fl.status">Status</th>
+                                        <th data-i18n="fl.actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routeRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="ad-empty hidden" id="routeEmpty">
+                            <i class="fa-solid fa-route"></i>
+                            <p data-i18n="rt.empty">No routes found.</p>
                         </div>
                     </div>
                 </section>
@@ -165,10 +206,54 @@
         </div>
     </div>
 
+    <div class="ad-overlay hidden" id="routeModal">
+        <div class="ad-modal" role="dialog" aria-modal="true">
+            <div class="ad-modal-head">
+                <h2 id="routeModalTitle" data-i18n="rt.addTitle">Add route</h2>
+                <button type="button" class="ad-icon-btn" id="closeRouteModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="routeForm" novalidate>
+                <div class="ad-form-grid">
+                    <div class="ad-field">
+                        <label for="rFrom" data-i18n="fl.from">From</label>
+                        <select id="rFrom"><option value="GYD"></option><option value="IST"></option><option value="DXB"></option><option value="LHR"></option><option value="TBS"></option><option value="CDG"></option><option value="FCO"></option><option value="SVO"></option><option value="JFK"></option><option value="AYT"></option><option value="BER"></option><option value="ALA"></option><option value="DOH"></option></select>
+                        <span class="ad-error" data-for="route-from"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="rTo" data-i18n="fl.to">To</label>
+                        <select id="rTo"><option value="GYD"></option><option value="IST"></option><option value="DXB"></option><option value="LHR"></option><option value="TBS"></option><option value="CDG"></option><option value="FCO"></option><option value="SVO"></option><option value="JFK"></option><option value="AYT"></option><option value="BER"></option><option value="ALA"></option><option value="DOH"></option></select>
+                        <span class="ad-error" data-for="route-to"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="rDistance"><span data-i18n="rt.distance">Distance</span> (km)</label>
+                        <input type="number" id="rDistance" min="1" step="1" placeholder="1830">
+                        <span class="ad-error" data-for="route-distance"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="rDuration"><span data-i18n="rt.duration">Duration</span> (min)</label>
+                        <input type="number" id="rDuration" min="1" step="1" placeholder="185">
+                        <span class="ad-error" data-for="route-duration"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="rStatus" data-i18n="fl.status">Status</label>
+                        <select id="rStatus">
+                            <option value="active" data-i18n="rt.active">Active</option>
+                            <option value="inactive" data-i18n="rt.inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ad-modal-foot">
+                    <button type="button" class="ad-secondary" id="cancelRouteModal" data-i18n="ad.cancel">Cancel</button>
+                    <button type="submit" class="ad-primary" data-i18n="ad.save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div class="ad-overlay hidden" id="deleteModal">
         <div class="ad-modal ad-confirm" role="dialog" aria-modal="true">
             <span class="ad-confirm-icon"><i class="fa-solid fa-trash"></i></span>
-            <h2 data-i18n="fl.deleteTitle">Delete flight?</h2>
+            <h2 id="deleteTitle">Delete flight?</h2>
             <p id="deleteText"></p>
             <div class="ad-modal-foot">
                 <button type="button" class="ad-secondary" id="cancelDelete" data-i18n="ad.cancel">Cancel</button>
