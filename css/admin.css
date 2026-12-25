@@ -483,7 +483,8 @@ button {
 }
 
 #flightForm,
-#routeForm {
+#routeForm,
+#scheduleForm {
     padding: 24px 28px 28px;
 }
 
@@ -707,7 +708,8 @@ button {
 
     .ad-modal-head,
     #flightForm,
-    #routeForm {
+    #routeForm,
+    #scheduleForm {
         padding-left: 20px;
         padding-right: 20px;
     }
@@ -725,4 +727,89 @@ button {
         right: 16px;
         bottom: 16px;
     }
+}
+
+.ad-days {
+    display: flex;
+    gap: 4px;
+}
+
+.ad-day {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 26px;
+    border-radius: 7px;
+    background: #eef2f7;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+}
+
+.ad-day.on {
+    background: var(--blue-light);
+    color: var(--blue);
+}
+
+.ad-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.ad-time i {
+    font-size: 11px;
+    color: var(--blue);
+}
+
+.ad-muted {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.ad-field.full {
+    grid-column: 1 / -1;
+}
+
+.ad-daypicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.ad-daypick input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ad-daypick span {
+    display: grid;
+    place-items: center;
+    min-width: 52px;
+    height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ad-daypick input:checked + span {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: var(--white);
+}
+
+.ad-daypick input:focus-visible + span {
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.ad-daypicker.invalid span {
+    border-color: #dc2626;
 }

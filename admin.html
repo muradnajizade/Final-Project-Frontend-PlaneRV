@@ -26,6 +26,10 @@
                     <i class="fa-solid fa-route"></i>
                     <span data-i18n="ad.routes">Routes</span>
                 </button>
+                <button type="button" class="ad-menu-item" data-section="schedules">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span data-i18n="ad.schedules">Schedules</span>
+                </button>
             </nav>
             <a href="home.html" class="ad-back">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -148,6 +152,45 @@
                         </div>
                     </div>
                 </section>
+                <section class="ad-panel hidden" id="schedulesPanel" data-panel="schedules">
+                    <div class="ad-toolbar">
+                        <div class="ad-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="scheduleSearch" data-i18n-placeholder="sc.search" placeholder="Search by flight number or city">
+                        </div>
+                        <select class="ad-select" id="scheduleFilter">
+                            <option value="all" data-i18n="fl.all">All statuses</option>
+                            <option value="active" data-i18n="rt.active">Active</option>
+                            <option value="inactive" data-i18n="rt.inactive">Inactive</option>
+                        </select>
+                        <button type="button" class="ad-primary" id="addScheduleBtn">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="sc.add">Add schedule</span>
+                        </button>
+                    </div>
+                    <div class="ad-card">
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="fl.number">Flight</th>
+                                        <th data-i18n="fl.route">Route</th>
+                                        <th data-i18n="sc.days">Days</th>
+                                        <th data-i18n="sc.times">Times</th>
+                                        <th data-i18n="sc.period">Valid period</th>
+                                        <th data-i18n="fl.status">Status</th>
+                                        <th data-i18n="fl.actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="ad-empty hidden" id="scheduleEmpty">
+                            <i class="fa-solid fa-calendar-xmark"></i>
+                            <p data-i18n="sc.empty">No schedules found.</p>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
@@ -244,6 +287,60 @@
                 </div>
                 <div class="ad-modal-foot">
                     <button type="button" class="ad-secondary" id="cancelRouteModal" data-i18n="ad.cancel">Cancel</button>
+                    <button type="submit" class="ad-primary" data-i18n="ad.save">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="ad-overlay hidden" id="scheduleModal">
+        <div class="ad-modal" role="dialog" aria-modal="true">
+            <div class="ad-modal-head">
+                <h2 id="scheduleModalTitle" data-i18n="sc.addTitle">Add schedule</h2>
+                <button type="button" class="ad-icon-btn" id="closeScheduleModal" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="scheduleForm" novalidate>
+                <div class="ad-form-grid">
+                    <div class="ad-field full">
+                        <label for="sFlight" data-i18n="fl.number">Flight</label>
+                        <select id="sFlight"></select>
+                        <span class="ad-error" data-for="schedule-flight"></span>
+                    </div>
+                    <div class="ad-field full">
+                        <label data-i18n="sc.days">Days</label>
+                        <div class="ad-daypicker" id="sDays"><label class="ad-daypick"><input type="checkbox" value="1"><span data-i18n="sc.d1">D1</span></label><label class="ad-daypick"><input type="checkbox" value="2"><span data-i18n="sc.d2">D2</span></label><label class="ad-daypick"><input type="checkbox" value="3"><span data-i18n="sc.d3">D3</span></label><label class="ad-daypick"><input type="checkbox" value="4"><span data-i18n="sc.d4">D4</span></label><label class="ad-daypick"><input type="checkbox" value="5"><span data-i18n="sc.d5">D5</span></label><label class="ad-daypick"><input type="checkbox" value="6"><span data-i18n="sc.d6">D6</span></label><label class="ad-daypick"><input type="checkbox" value="7"><span data-i18n="sc.d7">D7</span></label></div>
+                        <span class="ad-error" data-for="schedule-days"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="sDep" data-i18n="sc.dep">Departure</label>
+                        <input type="time" id="sDep">
+                        <span class="ad-error" data-for="schedule-dep"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="sArr" data-i18n="sc.arr">Arrival</label>
+                        <input type="time" id="sArr">
+                        <span class="ad-error" data-for="schedule-arr"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="sFrom" data-i18n="sc.validFrom">Valid from</label>
+                        <input type="date" id="sFrom">
+                        <span class="ad-error" data-for="schedule-from"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="sTo" data-i18n="sc.validTo">Valid to</label>
+                        <input type="date" id="sTo">
+                        <span class="ad-error" data-for="schedule-to"></span>
+                    </div>
+                    <div class="ad-field">
+                        <label for="sStatus" data-i18n="fl.status">Status</label>
+                        <select id="sStatus">
+                            <option value="active" data-i18n="rt.active">Active</option>
+                            <option value="inactive" data-i18n="rt.inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="ad-modal-foot">
+                    <button type="button" class="ad-secondary" id="cancelScheduleModal" data-i18n="ad.cancel">Cancel</button>
                     <button type="submit" class="ad-primary" data-i18n="ad.save">Save</button>
                 </div>
             </form>
