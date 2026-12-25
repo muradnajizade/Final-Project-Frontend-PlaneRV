@@ -1130,3 +1130,104 @@ button {
 .ad-chart-card .ad-table-wrap {
     margin: 0 -24px -22px;
 }
+
+.ad-kpi-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ad-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ad-kpis.minis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ad-delta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+}
+
+.ad-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px;
+}
+
+.ad-kpi-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.ad-kpi-value {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--navy);
+}
+
+.ad-kpi.hero {
+    background: var(--navy);
+    border-color: var(--navy);
+}
+
+.ad-kpi.hero .ad-kpi-label,
+.ad-kpi.hero .ad-delta-note {
+    color: #c7d6f5;
+}
+
+.ad-kpi.hero .ad-kpi-value {
+    font-size: 36px;
+    color: var(--white);
+}
+
+.ad-kpi.mini {
+    grid-column: span 1;
+    padding: 16px 22px;
+}
+
+.ad-kpi.mini .ad-kpi-value {
+    font-size: 24px;
+}
+
+.ad-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.ad-delta.up {
+    color: #16a34a;
+}
+
+.ad-delta.down {
+    color: #dc2626;
+}
+
+.ad-delta.flat {
+    color: var(--muted);
+}
+
+.ad-kpi.hero .ad-delta.up {
+    color: #4ade80;
+}
+
+.ad-kpi.hero .ad-delta.down {
+    color: #fca5a5;
+}
+
+.ad-delta-note {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+}

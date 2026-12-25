@@ -20,6 +20,16 @@ const translations = {
         "db.created": "Booked",
         "db.total": "Total",
         "db.noBookings": "No bookings in this period.",
+        "db.revenue": "Revenue",
+        "db.bookings": "Bookings",
+        "db.passengers": "Passengers",
+        "db.avg": "Average booking",
+        "db.vsPrev": "vs previous {n} days",
+        "db.activeFlights": "Active flights",
+        "db.activeRoutes": "Active routes",
+        "db.activeSchedules": "Active schedules",
+        "db.ofTotal": "of {n} total",
+        "db.noChange": "No change",
         "se.summary": "Seat summary",
         "se.fees": "Seat fees",
         "se.preferred": "Preferred",
@@ -135,6 +145,16 @@ const translations = {
         "db.created": "Bron tarixi",
         "db.total": "Cəmi",
         "db.noBookings": "Bu dövrdə bron yoxdur.",
+        "db.revenue": "Gəlir",
+        "db.bookings": "Bronlar",
+        "db.passengers": "Sərnişinlər",
+        "db.avg": "Orta bron məbləği",
+        "db.vsPrev": "əvvəlki {n} günlə müqayisədə",
+        "db.activeFlights": "Aktiv reyslər",
+        "db.activeRoutes": "Aktiv marşrutlar",
+        "db.activeSchedules": "Aktiv cədvəllər",
+        "db.ofTotal": "cəmi {n}-dən",
+        "db.noChange": "Dəyişiklik yoxdur",
         "se.summary": "Oturacaq xülasəsi",
         "se.fees": "Oturacaq haqqı",
         "se.preferred": "Üstünlük verilən",
@@ -250,6 +270,16 @@ const translations = {
         "db.created": "Дата брони",
         "db.total": "Итого",
         "db.noBookings": "Нет бронирований за этот период.",
+        "db.revenue": "Выручка",
+        "db.bookings": "Бронирования",
+        "db.passengers": "Пассажиры",
+        "db.avg": "Средний чек",
+        "db.vsPrev": "по сравнению с пред. {n} дн.",
+        "db.activeFlights": "Активные рейсы",
+        "db.activeRoutes": "Активные маршруты",
+        "db.activeSchedules": "Активные расписания",
+        "db.ofTotal": "из {n} всего",
+        "db.noChange": "Без изменений",
         "se.summary": "Сводка по местам",
         "se.fees": "Плата за места",
         "se.preferred": "Предпочтительные",
@@ -496,6 +526,7 @@ function applyLanguage(lang) {
     renderRoutes();
     renderSchedules();
     renderSeats();
+    renderDashboard();
     if (!flightModal.classList.contains("hidden")) {
         flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
         refreshErrors();
@@ -979,6 +1010,71 @@ function getPeriodBookings(list, days, offset) {
         const time = new Date(booking.createdAt).getTime();
         return time > start && time <= end;
     });
+}
+
+function formatMoney(value) {
+    return "₼ " + Math.round(value).toLocaleString("en-US");
+}
+
+function countTravellers(booking) {
+    return booking.counts.adults + booking.counts.children + booking.counts.infants;
+}
+
+function summarize(list) {
+    const revenue = list.reduce(function (sum, booking) { return sum + booking.fares.total; }, 0);
+    const travellers = list.reduce(function (sum, booking) { return sum + countTravellers(booking); }, 0);
+    return { revenue: revenue, bookings: list.length, travellers: travellers, average: list.length ? revenue / list.length : 0 };
+}
+
+function formatDelta(current, previous) {
+    if (!previous) {
+        return '<span class="ad-delta flat">-</span>';
+    }
+    const change = (current - previous) / previous * 100;
+    if (Math.abs(change) < 0.05) {
+        return '<span class="ad-delta flat">' + t("db.noChange") + "</span>";
+    }
+    const up = change > 0;
+    return '<span class="ad-delta ' + (up ? "up" : "down") + '"><i class="fa-solid fa-arrow-' + (up ? "up" : "down") + '"></i> ' +
+        Math.abs(change).toFixed(1) + "%</span> <span class=\"ad-delta-note\">" + t("db.vsPrev", { n: dashDays }) + "</span>";
+}
+
+function buildKpi(label, value, deltaHtml, hero) {
+    return '<div class="ad-card ad-kpi' + (hero ? " hero" : "") + '"><span class="ad-kpi-label">' + label + '</span><strong class="ad-kpi-value">' + value + '</strong><div class="ad-delta-row">' + deltaHtml + "</div></div>";
+}
+
+function buildMiniKpi(label, active, total) {
+    return '<div class="ad-card ad-kpi mini"><span class="ad-kpi-label">' + label + '</span><strong class="ad-kpi-value">' + active + '</strong><span class="ad-delta-note">' + t("db.ofTotal", { n: total }) + "</span></div>";
+}
+
+function renderKpis(all) {
+    const now = summarize(getPeriodBookings(all, dashDays, 0));
+    const before = summarize(getPeriodBookings(all, dashDays, 1));
+    const activeFlights = flights.filter(function (flight) { return flight.status === "active"; }).length;
+    const activeRoutes = routes.filter(function (route) { return route.status === "active"; }).length;
+    const activeSchedules = schedules.filter(function (schedule) { return schedule.status === "active"; }).length;
+    dashKpis.innerHTML = '<div class="ad-kpis">' +
+        buildKpi(t("db.revenue"), formatMoney(now.revenue), formatDelta(now.revenue, before.revenue), true) +
+        buildKpi(t("db.bookings"), now.bookings.toLocaleString("en-US"), formatDelta(now.bookings, before.bookings), false) +
+        buildKpi(t("db.passengers"), now.travellers.toLocaleString("en-US"), formatDelta(now.travellers, before.travellers), false) +
+        buildKpi(t("db.avg"), formatMoney(now.average), formatDelta(now.average, before.average), false) +
+        '</div><div class="ad-kpis minis">' +
+        buildMiniKpi(t("db.activeFlights"), activeFlights, flights.length) +
+        buildMiniKpi(t("db.activeRoutes"), activeRoutes, routes.length) +
+        buildMiniKpi(t("db.activeSchedules"), activeSchedules, schedules.length) + "</div>";
+}
+
+function renderDashboard() {
+    const all = getDashBookings();
+    renderKpis(all);
+}
+
+function chooseRange(event) {
+    dashDays = Number(event.currentTarget.dataset.days);
+    rangeButtons.forEach(function (button) {
+        button.classList.toggle("active", button === event.currentTarget);
+    });
+    renderDashboard();
 }
 
 function setFeeError(name, key) {
@@ -1614,6 +1710,10 @@ scheduleForm.addEventListener("submit", submitSchedule);
 scheduleRows.addEventListener("click", handleScheduleRowClick);
 feeForm.addEventListener("submit", submitFees);
 unblockAllBtn.addEventListener("click", unblockAllSeats);
+sampleToggle.addEventListener("change", renderDashboard);
+rangeButtons.forEach(function (button) {
+    button.addEventListener("click", chooseRange);
+});
 seatFlight.addEventListener("change", chooseSeatFlight);
 seatMap.addEventListener("click", toggleSeat);
 scheduleSearch.addEventListener("input", renderSchedules);
