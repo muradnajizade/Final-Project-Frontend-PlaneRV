@@ -813,3 +813,51 @@ button {
 .ad-daypicker.invalid span {
     border-color: #dc2626;
 }
+
+.ad-select-wide {
+    width: 100%;
+    max-width: 420px;
+}
+
+.ad-seat-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+}
+
+.ad-seat-card {
+    padding: 24px;
+}
+
+.ad-seat-side {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ad-side-card {
+    padding: 22px;
+}
+
+.ad-side-card h3 {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy);
+}
+
+.ad-side-card .ad-field {
+    margin-bottom: 14px;
+}
+
+.ad-block {
+    width: 100%;
+}
+
+.ad-secondary.ad-block {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
