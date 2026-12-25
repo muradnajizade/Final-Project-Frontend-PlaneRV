@@ -797,6 +797,29 @@ function renderSeats() {
     renderSeatMap(entry);
 }
 
+function chooseSeatFlight() {
+    seatFlightId = Number(seatFlight.value);
+    renderSeats();
+}
+
+function toggleSeat(event) {
+    const button = event.target.closest("[data-seat]");
+    if (!button || !seatFlightId) {
+        return;
+    }
+    const entry = getSeatEntry(seatFlightId);
+    const id = button.dataset.seat;
+    const index = entry.blocked.indexOf(id);
+    if (index === -1) {
+        entry.blocked.push(id);
+    } else {
+        entry.blocked.splice(index, 1);
+    }
+    saveSeatData();
+    button.classList.toggle("blocked", index === -1);
+    renderSeatSummary(entry);
+}
+
 function setScheduleError(name, key) {
     const box = document.querySelector('.ad-error[data-for="schedule-' + name + '"]');
     box.parentElement.classList.toggle("invalid", Boolean(key));
@@ -1367,6 +1390,8 @@ scheduleModal.addEventListener("click", function (event) {
 });
 scheduleForm.addEventListener("submit", submitSchedule);
 scheduleRows.addEventListener("click", handleScheduleRowClick);
+seatFlight.addEventListener("change", chooseSeatFlight);
+seatMap.addEventListener("click", toggleSeat);
 scheduleSearch.addEventListener("input", renderSchedules);
 scheduleFilter.addEventListener("change", renderSchedules);
 routeSearch.addEventListener("input", renderRoutes);
