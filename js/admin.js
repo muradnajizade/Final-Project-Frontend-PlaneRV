@@ -11,6 +11,16 @@ const translations = {
         "rt.duration": "Duration",
         "rt.active": "Active",
         "rt.inactive": "Inactive",
+        "rt.addTitle": "Add route",
+        "rt.editTitle": "Edit route",
+        "rt.errDistance": "Enter a distance greater than 0.",
+        "rt.errDuration": "Enter a duration greater than 0.",
+        "rt.errUsed": "This route already exists.",
+        "rt.added": "Route added.",
+        "rt.updated": "Route updated.",
+        "rt.deleted": "Route deleted.",
+        "rt.deleteTitle": "Delete route?",
+        "rt.deleteText": "Route {from} → {to} will be removed permanently.",
         "fl.number": "Flight",
         "fl.airline": "Airline",
         "fl.route": "Route",
@@ -55,6 +65,16 @@ const translations = {
         "rt.duration": "Müddət",
         "rt.active": "Aktiv",
         "rt.inactive": "Passiv",
+        "rt.addTitle": "Marşrut əlavə et",
+        "rt.editTitle": "Marşrutu redaktə et",
+        "rt.errDistance": "0-dan böyük məsafə daxil edin.",
+        "rt.errDuration": "0-dan böyük müddət daxil edin.",
+        "rt.errUsed": "Bu marşrut artıq mövcuddur.",
+        "rt.added": "Marşrut əlavə edildi.",
+        "rt.updated": "Marşrut yeniləndi.",
+        "rt.deleted": "Marşrut silindi.",
+        "rt.deleteTitle": "Marşrut silinsin?",
+        "rt.deleteText": "Marşrut {from} → {to} həmişəlik silinəcək.",
         "fl.number": "Reys",
         "fl.airline": "Aviaşirkət",
         "fl.route": "Marşrut",
@@ -99,6 +119,16 @@ const translations = {
         "rt.duration": "Время в пути",
         "rt.active": "Активен",
         "rt.inactive": "Неактивен",
+        "rt.addTitle": "Добавить маршрут",
+        "rt.editTitle": "Изменить маршрут",
+        "rt.errDistance": "Введите расстояние больше 0.",
+        "rt.errDuration": "Введите время больше 0.",
+        "rt.errUsed": "Такой маршрут уже существует.",
+        "rt.added": "Маршрут добавлен.",
+        "rt.updated": "Маршрут обновлён.",
+        "rt.deleted": "Маршрут удалён.",
+        "rt.deleteTitle": "Удалить маршрут?",
+        "rt.deleteText": "Маршрут {from} → {to} будет удалён безвозвратно.",
         "fl.number": "Рейс",
         "fl.airline": "Авиакомпания",
         "fl.route": "Маршрут",
@@ -148,6 +178,16 @@ const routeEmpty = document.getElementById("routeEmpty");
 const routeSearch = document.getElementById("routeSearch");
 const routeFilter = document.getElementById("routeFilter");
 const addRouteBtn = document.getElementById("addRouteBtn");
+const routeModal = document.getElementById("routeModal");
+const routeModalTitle = document.getElementById("routeModalTitle");
+const routeForm = document.getElementById("routeForm");
+const closeRouteModalBtn = document.getElementById("closeRouteModal");
+const cancelRouteModalBtn = document.getElementById("cancelRouteModal");
+const rFrom = document.getElementById("rFrom");
+const rTo = document.getElementById("rTo");
+const rDistance = document.getElementById("rDistance");
+const rDuration = document.getElementById("rDuration");
+const rStatus = document.getElementById("rStatus");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
@@ -177,6 +217,7 @@ const confirmDeleteBtn = document.getElementById("confirmDelete");
 
 let toastTimer = null;
 let editingId = null;
+let editingRouteId = null;
 let deletingId = null;
 
 const langBox = document.getElementById("adLang");
@@ -235,6 +276,10 @@ function applyLanguage(lang) {
     renderRoutes();
     if (!flightModal.classList.contains("hidden")) {
         flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
+        refreshErrors();
+    }
+    if (!routeModal.classList.contains("hidden")) {
+        routeModalTitle.textContent = t(editingRouteId === null ? "rt.addTitle" : "rt.editTitle");
         refreshErrors();
     }
     if (!deleteModal.classList.contains("hidden")) {
@@ -364,9 +409,101 @@ function renderRoutes() {
     routeEmpty.classList.toggle("hidden", visible.length > 0);
 }
 
+function setRouteError(name, key) {
+    const box = document.querySelector('.ad-error[data-for="route-' + name + '"]');
+    box.parentElement.classList.toggle("invalid", Boolean(key));
+    if (key) {
+        box.dataset.i18n = key;
+        box.textContent = t(key);
+    } else {
+        delete box.dataset.i18n;
+        box.textContent = "";
+    }
+}
+
+function clearRouteErrors() {
+    ["from", "to", "distance", "duration"].forEach(function (name) {
+        setRouteError(name, "");
+    });
+}
+
+function openRouteModal(route) {
+    clearRouteErrors();
+    editingRouteId = route ? route.id : null;
+    routeModalTitle.textContent = t(route ? "rt.editTitle" : "rt.addTitle");
+    rFrom.value = route ? route.from : "GYD";
+    rTo.value = route ? route.to : "IST";
+    rDistance.value = route ? route.distance : "";
+    rDuration.value = route ? route.duration : "";
+    rStatus.value = route ? route.status : "active";
+    routeModal.classList.remove("hidden");
+    rFrom.focus();
+}
+
+function closeRouteModal() {
+    routeModal.classList.add("hidden");
+    editingRouteId = null;
+}
+
+function validateRoute() {
+    clearRouteErrors();
+    let valid = true;
+    if (rFrom.value === rTo.value) {
+        setRouteError("to", "fl.errSame");
+        valid = false;
+    } else if (routes.some(function (route) { return route.from === rFrom.value && route.to === rTo.value && route.id !== editingRouteId; })) {
+        setRouteError("to", "rt.errUsed");
+        valid = false;
+    }
+    if (!rDistance.value || !(Number(rDistance.value) > 0)) {
+        setRouteError("distance", "rt.errDistance");
+        valid = false;
+    }
+    if (!rDuration.value || !(Number(rDuration.value) > 0)) {
+        setRouteError("duration", "rt.errDuration");
+        valid = false;
+    }
+    return valid;
+}
+
+function submitRoute(event) {
+    event.preventDefault();
+    if (!validateRoute()) {
+        return;
+    }
+    const data = {
+        from: rFrom.value,
+        to: rTo.value,
+        distance: Math.round(Number(rDistance.value)),
+        duration: Math.round(Number(rDuration.value)),
+        status: rStatus.value
+    };
+    const message = editingRouteId === null ? "rt.added" : "rt.updated";
+    if (editingRouteId === null) {
+        const nextId = routes.reduce(function (max, route) { return Math.max(max, route.id); }, 0) + 1;
+        routes.push(Object.assign({ id: nextId }, data));
+    } else {
+        routes = routes.map(function (route) {
+            return route.id === editingRouteId ? Object.assign({ id: editingRouteId }, data) : route;
+        });
+    }
+    saveRoutes();
+    closeRouteModal();
+    renderRoutes();
+    showToast(message);
+}
+
+function handleRouteRowClick(event) {
+    const editButton = event.target.closest("[data-edit-route]");
+    if (editButton) {
+        const id = Number(editButton.dataset.editRoute);
+        openRouteModal(routes.find(function (route) { return route.id === id; }));
+    }
+}
+
 function renderCityOptions() {
     const labels = cityLabels[currentLang];
-    [fFrom, fTo].forEach(function (select) {
+    [fFrom, fTo, rFrom, rTo].forEach(function (select) {
         select.querySelectorAll("option").forEach(function (option) {
             option.textContent = labels[option.value] + " (" + option.value + ")";
         });
@@ -616,6 +753,7 @@ flightModal.addEventListener("click", function (event) {
 document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         closeFlightModal();
+        closeRouteModal();
         closeDeleteModal();
     }
 });
@@ -628,6 +766,18 @@ deleteModal.addEventListener("click", function (event) {
 });
 flightForm.addEventListener("submit", submitFlight);
 flightRows.addEventListener("click", handleRowClick);
+addRouteBtn.addEventListener("click", function () {
+    openRouteModal(null);
+});
+closeRouteModalBtn.addEventListener("click", closeRouteModal);
+cancelRouteModalBtn.addEventListener("click", closeRouteModal);
+routeModal.addEventListener("click", function (event) {
+    if (event.target === routeModal) {
+        closeRouteModal();
+    }
+});
+routeForm.addEventListener("submit", submitRoute);
+routeRows.addEventListener("click", handleRouteRowClick);
 routeSearch.addEventListener("input", renderRoutes);
 routeFilter.addEventListener("change", renderRoutes);
 flightSearch.addEventListener("input", renderFlights);
