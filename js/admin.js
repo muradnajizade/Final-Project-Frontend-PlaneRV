@@ -1064,9 +1064,109 @@ function renderKpis(all) {
         buildMiniKpi(t("db.activeSchedules"), activeSchedules, schedules.length) + "</div>";
 }
 
+const dateLocales = { en: "en-GB", az: "az", ru: "ru" };
+
+function formatChartDate(date) {
+    return new Intl.DateTimeFormat(dateLocales[currentLang], { day: "numeric", month: "short" }).format(date);
+}
+
+function niceMax(value) {
+    if (value <= 0) {
+        return 10;
+    }
+    const power = Math.pow(10, Math.floor(Math.log10(value)));
+    const steps = [1, 2, 2.5, 5, 10];
+    for (let i = 0; i < steps.length; i++) {
+        if (steps[i] * power >= value) {
+            return steps[i] * power;
+        }
+    }
+    return 10 * power;
+}
+
+function formatCompact(value) {
+    if (value >= 1000) {
+        return "₼ " + (value / 1000).toFixed(value % 1000 === 0 ? 0 : 1) + "k";
+    }
+    return "₼ " + value;
+}
+
+function buildBins(list) {
+    const binDays = dashDays === 90 ? 7 : 1;
+    const count = Math.round(dashDays / binDays) + (dashDays === 90 ? 1 : 0);
+    const binMs = binDays * dayMs;
+    const end = Date.now();
+    const bins = [];
+    for (let i = 0; i < count; i++) {
+        const to = end - (count - 1 - i) * binMs;
+        bins.push({ from: to - binMs, to: to, revenue: 0, bookings: 0 });
+    }
+    list.forEach(function (booking) {
+        const time = new Date(booking.createdAt).getTime();
+        for (let i = 0; i < bins.length; i++) {
+            if (time > bins[i].from && time <= bins[i].to) {
+                bins[i].revenue += booking.fares.total;
+                bins[i].bookings += 1;
+                break;
+            }
+        }
+    });
+    return bins;
+}
+
+function renderRevenueChart(all) {
+    const list = getPeriodBookings(all, dashDays === 90 ? 91 : dashDays, 0);
+    const bins = buildBins(list);
+    const max = niceMax(Math.max.apply(null, bins.map(function (bin) { return bin.revenue; })));
+    let cols = "";
+    bins.forEach(function (bin, index) {
+        const height = bin.revenue > 0 ? Math.max(bin.revenue / max * 100, 1.5) : 0;
+        const label = formatChartDate(new Date(bin.to)) + ": " + formatMoney(bin.revenue) + ", " + bin.bookings + " " + t("db.bookings").toLowerCase();
+        cols += '<button type="button" class="ad-col" data-bin="' + index + '" aria-label="' + label + '"><span class="ad-bar" style="height:' + height + '%"></span></button>';
+    });
+    const first = formatChartDate(new Date(bins[0].to));
+    const middle = formatChartDate(new Date(bins[Math.floor(bins.length / 2)].to));
+    const last = formatChartDate(new Date(bins[bins.length - 1].to));
+    revenueChart.innerHTML =
+        '<div class="ad-chart">' +
+            '<div class="ad-yaxis"><span>' + formatCompact(max) + "</span><span>" + formatCompact(max / 2) + "</span><span>" + formatCompact(0) + "</span></div>" +
+            '<div class="ad-plot"><div class="ad-grid g0"></div><div class="ad-grid g50"></div><div class="ad-grid g100"></div><div class="ad-cols">' + cols + "</div></div>" +
+        "</div>" +
+        '<div class="ad-xaxis"><span>' + first + "</span><span>" + middle + "</span><span>" + last + "</span></div>";
+    revenueChart.dataset.bins = JSON.stringify(bins);
+}
+
+function showTip(html, x, y) {
+    dashTip.innerHTML = html;
+    dashTip.classList.add("show");
+    const width = dashTip.offsetWidth;
+    const left = Math.min(Math.max(x - width / 2, 8), window.innerWidth - width - 8);
+    dashTip.style.left = left + "px";
+    dashTip.style.top = Math.max(y - dashTip.offsetHeight - 14, 8) + "px";
+}
+
+function hideTip() {
+    dashTip.classList.remove("show");
+}
+
+function showRevenueTip(event) {
+    const column = event.target.closest(".ad-col");
+    if (!column) {
+        return;
+    }
+    const bins = JSON.parse(revenueChart.dataset.bins);
+    const bin = bins[Number(column.dataset.bin)];
+    const box = column.getBoundingClientRect();
+    const title = dashDays === 90
+        ? formatChartDate(new Date(bin.from + dayMs)) + " – " + formatChartDate(new Date(bin.to))
+        : formatChartDate(new Date(bin.to));
+    showTip("<strong>" + title + "</strong><span>" + t("db.revenue") + ": " + formatMoney(bin.revenue) + "</span><span>" + t("db.bookings") + ": " + bin.bookings + "</span>", box.left + box.width / 2, box.top + box.height - (box.height * bin.revenue / niceMax(Math.max.apply(null, bins.map(function (item) { return item.revenue; })))) );
+}
+
 function renderDashboard() {
     const all = getDashBookings();
     renderKpis(all);
+    renderRevenueChart(all);
 }
 
 function chooseRange(event) {
@@ -1710,6 +1810,10 @@ scheduleForm.addEventListener("submit", submitSchedule);
 scheduleRows.addEventListener("click", handleScheduleRowClick);
 feeForm.addEventListener("submit", submitFees);
 unblockAllBtn.addEventListener("click", unblockAllSeats);
+revenueChart.addEventListener("mouseover", showRevenueTip);
+revenueChart.addEventListener("focusin", showRevenueTip);
+revenueChart.addEventListener("mouseleave", hideTip);
+revenueChart.addEventListener("focusout", hideTip);
 sampleToggle.addEventListener("change", renderDashboard);
 rangeButtons.forEach(function (button) {
     button.addEventListener("click", chooseRange);
