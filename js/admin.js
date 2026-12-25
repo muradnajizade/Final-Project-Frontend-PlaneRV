@@ -4,6 +4,13 @@ const translations = {
         "ad.back": "Back to website",
         "ad.admin": "Admin",
         "ad.routes": "Routes",
+        "rt.empty": "No routes found.",
+        "rt.search": "Search by city or airport code",
+        "rt.add": "Add route",
+        "rt.distance": "Distance",
+        "rt.duration": "Duration",
+        "rt.active": "Active",
+        "rt.inactive": "Inactive",
         "fl.number": "Flight",
         "fl.airline": "Airline",
         "fl.route": "Route",
@@ -41,6 +48,13 @@ const translations = {
         "ad.back": "Sayta qayıt",
         "ad.admin": "Admin",
         "ad.routes": "Marşrutlar",
+        "rt.empty": "Marşrut tapılmadı.",
+        "rt.search": "Şəhər və ya hava limanı kodu ilə axtar",
+        "rt.add": "Marşrut əlavə et",
+        "rt.distance": "Məsafə",
+        "rt.duration": "Müddət",
+        "rt.active": "Aktiv",
+        "rt.inactive": "Passiv",
         "fl.number": "Reys",
         "fl.airline": "Aviaşirkət",
         "fl.route": "Marşrut",
@@ -78,6 +92,13 @@ const translations = {
         "ad.back": "Назад на сайт",
         "ad.admin": "Админ",
         "ad.routes": "Маршруты",
+        "rt.empty": "Маршруты не найдены.",
+        "rt.search": "Поиск по городу или коду аэропорта",
+        "rt.add": "Добавить маршрут",
+        "rt.distance": "Расстояние",
+        "rt.duration": "Время в пути",
+        "rt.active": "Активен",
+        "rt.inactive": "Неактивен",
         "fl.number": "Рейс",
         "fl.airline": "Авиакомпания",
         "fl.route": "Маршрут",
@@ -122,6 +143,11 @@ const languageLabels = { en: "English", az: "Azərbaycan", ru: "Русский" 
 
 const flightRows = document.getElementById("flightRows");
 const flightEmpty = document.getElementById("flightEmpty");
+const routeRows = document.getElementById("routeRows");
+const routeEmpty = document.getElementById("routeEmpty");
+const routeSearch = document.getElementById("routeSearch");
+const routeFilter = document.getElementById("routeFilter");
+const addRouteBtn = document.getElementById("addRouteBtn");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
@@ -206,6 +232,7 @@ function applyLanguage(lang) {
     });
     renderCityOptions();
     renderFlights();
+    renderRoutes();
     if (!flightModal.classList.contains("hidden")) {
         flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
         refreshErrors();
@@ -259,6 +286,82 @@ function getVisibleFlights() {
         const text = [flight.number, flight.airline, flight.from, flight.to, labels[flight.from], labels[flight.to]].join(" ").toLowerCase();
         return text.indexOf(query) !== -1;
     });
+}
+
+const defaultRoutes = [
+    { id: 1, from: "GYD", to: "IST", distance: 1830, duration: 185, status: "active" },
+    { id: 2, from: "IST", to: "GYD", distance: 1830, duration: 190, status: "active" },
+    { id: 3, from: "GYD", to: "TBS", distance: 480, duration: 60, status: "active" },
+    { id: 4, from: "GYD", to: "DXB", distance: 2350, duration: 230, status: "active" },
+    { id: 5, from: "GYD", to: "ALA", distance: 2960, duration: 285, status: "inactive" },
+    { id: 6, from: "GYD", to: "AYT", distance: 2120, duration: 215, status: "active" },
+    { id: 7, from: "GYD", to: "LHR", distance: 4120, duration: 390, status: "active" },
+    { id: 8, from: "GYD", to: "DOH", distance: 2260, duration: 225, status: "active" }
+];
+
+let routes = loadRoutes();
+
+function loadRoutes() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayAdminRoutes"));
+        if (Array.isArray(saved)) {
+            return saved;
+        }
+    } catch (error) {
+        return defaultRoutes.slice();
+    }
+    return defaultRoutes.slice();
+}
+
+function saveRoutes() {
+    try {
+        localStorage.setItem("jetwayAdminRoutes", JSON.stringify(routes));
+    } catch (error) {
+        return;
+    }
+}
+
+function formatDuration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const rest = String(minutes % 60).padStart(2, "0");
+    return hours + "h " + rest + "m";
+}
+
+function formatDistance(km) {
+    return Number(km).toLocaleString("en-US") + " km";
+}
+
+function getVisibleRoutes() {
+    const labels = cityLabels[currentLang];
+    const query = routeSearch.value.trim().toLowerCase();
+    const status = routeFilter.value;
+    return routes.filter(function (route) {
+        if (status !== "all" && route.status !== status) {
+            return false;
+        }
+        const text = [route.from, route.to, labels[route.from], labels[route.to]].join(" ").toLowerCase();
+        return text.indexOf(query) !== -1;
+    });
+}
+
+function renderRoutes() {
+    const labels = cityLabels[currentLang];
+    const visible = getVisibleRoutes();
+    routeRows.innerHTML = "";
+    visible.forEach(function (route) {
+        const row = document.createElement("tr");
+        row.innerHTML =
+            '<td><div class="ad-route"><span>' + labels[route.from] + ' <small>' + route.from + '</small></span><i class="fa-solid fa-arrow-right"></i><span>' + labels[route.to] + ' <small>' + route.to + "</small></span></div></td>" +
+            '<td class="ad-strong">' + formatDistance(route.distance) + "</td>" +
+            "<td>" + formatDuration(route.duration) + "</td>" +
+            '<td><span class="ad-chip ' + (route.status === "active" ? "active" : "cancelled") + '">' + t("rt." + route.status) + "</span></td>" +
+            '<td><div class="ad-actions">' +
+                '<button type="button" class="ad-icon-btn" data-edit-route="' + route.id + '" title="' + t("fl.edit") + '"><i class="fa-solid fa-pen"></i></button>' +
+                '<button type="button" class="ad-icon-btn danger" data-delete-route="' + route.id + '" title="' + t("fl.delete") + '"><i class="fa-solid fa-trash"></i></button>' +
+            "</div></td>";
+        routeRows.appendChild(row);
+    });
+    routeEmpty.classList.toggle("hidden", visible.length > 0);
 }
 
 function renderCityOptions() {
@@ -525,6 +628,8 @@ deleteModal.addEventListener("click", function (event) {
 });
 flightForm.addEventListener("submit", submitFlight);
 flightRows.addEventListener("click", handleRowClick);
+routeSearch.addEventListener("input", renderRoutes);
+routeFilter.addEventListener("change", renderRoutes);
 flightSearch.addEventListener("input", renderFlights);
 flightFilter.addEventListener("change", renderFlights);
 
