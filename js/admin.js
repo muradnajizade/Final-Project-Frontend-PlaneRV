@@ -30,6 +30,11 @@ const translations = {
         "db.activeSchedules": "Active schedules",
         "db.ofTotal": "of {n} total",
         "db.noChange": "No change",
+        "db.adults": "Adults",
+        "db.children": "Children",
+        "db.infants": "Infants",
+        "db.confirmed": "Confirmed",
+        "db.sampleTag": "Sample",
         "se.summary": "Seat summary",
         "se.fees": "Seat fees",
         "se.preferred": "Preferred",
@@ -155,6 +160,11 @@ const translations = {
         "db.activeSchedules": "Aktiv cədvəllər",
         "db.ofTotal": "cəmi {n}-dən",
         "db.noChange": "Dəyişiklik yoxdur",
+        "db.adults": "Böyüklər",
+        "db.children": "Uşaqlar",
+        "db.infants": "Körpələr",
+        "db.confirmed": "Təsdiqlənib",
+        "db.sampleTag": "Nümunə",
         "se.summary": "Oturacaq xülasəsi",
         "se.fees": "Oturacaq haqqı",
         "se.preferred": "Üstünlük verilən",
@@ -280,6 +290,11 @@ const translations = {
         "db.activeSchedules": "Активные расписания",
         "db.ofTotal": "из {n} всего",
         "db.noChange": "Без изменений",
+        "db.adults": "Взрослые",
+        "db.children": "Дети",
+        "db.infants": "Младенцы",
+        "db.confirmed": "Подтверждено",
+        "db.sampleTag": "Пример",
         "se.summary": "Сводка по местам",
         "se.fees": "Плата за места",
         "se.preferred": "Предпочтительные",
@@ -1166,6 +1181,53 @@ function renderRouteChart(all) {
     routeChart.innerHTML = html + "</ul>";
 }
 
+function renderPaxChart(all) {
+    const list = getPeriodBookings(all, dashDays, 0);
+    const totals = { adults: 0, children: 0, infants: 0 };
+    list.forEach(function (booking) {
+        totals.adults += booking.counts.adults;
+        totals.children += booking.counts.children;
+        totals.infants += booking.counts.infants;
+    });
+    const sum = totals.adults + totals.children + totals.infants;
+    if (sum === 0) {
+        paxChart.innerHTML = '<p class="ad-chart-empty">' + t("db.noBookings") + "</p>";
+        return;
+    }
+    const kinds = ["adults", "children", "infants"];
+    let bar = '<div class="ad-segbar">';
+    let legend = '<ul class="ad-seglist">';
+    kinds.forEach(function (kind, index) {
+        const share = totals[kind] / sum * 100;
+        if (totals[kind] > 0) {
+            bar += '<span class="ad-seg s' + (index + 1) + '" style="flex:' + totals[kind] + '" title="' + t("db." + kind) + ": " + totals[kind] + '"></span>';
+        }
+        legend += '<li><span class="ad-seg-swatch s' + (index + 1) + '"></span><span class="ad-seg-name">' + t("db." + kind) + '</span><strong>' + totals[kind].toLocaleString("en-US") + '</strong><span class="ad-seg-share">' + share.toFixed(1) + "%</span></li>";
+    });
+    paxChart.innerHTML = bar + "</div>" + legend + "</ul>";
+}
+
+function renderRecent(all) {
+    const list = getPeriodBookings(all, dashDays, 0).sort(function (a, b) {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+    }).slice(0, 6);
+    const labels = cityLabels[currentLang];
+    recentRows.innerHTML = "";
+    list.forEach(function (booking) {
+        const row = document.createElement("tr");
+        const tag = booking.sample ? ' <span class="ad-tag">' + t("db.sampleTag") + "</span>" : "";
+        row.innerHTML =
+            '<td class="ad-strong">' + booking.pnr + tag + "</td>" +
+            '<td><div class="ad-route"><span>' + (labels[booking.flight.from] || booking.flight.from) + '</span><i class="fa-solid fa-arrow-right"></i><span>' + (labels[booking.flight.to] || booking.flight.to) + "</span></div></td>" +
+            "<td>" + countTravellers(booking) + "</td>" +
+            '<td class="ad-muted">' + formatChartDate(new Date(booking.createdAt)) + "</td>" +
+            '<td class="ad-strong">' + formatMoney(booking.fares.total) + "</td>" +
+            '<td><span class="ad-chip active">' + t("db.confirmed") + "</span></td>";
+        recentRows.appendChild(row);
+    });
+    recentEmpty.classList.toggle("hidden", list.length > 0);
+}
+
 function showRouteTip(event) {
     const row = event.target.closest(".ad-hbar");
     if (!row) {
@@ -1208,6 +1270,8 @@ function renderDashboard() {
     renderKpis(all);
     renderRevenueChart(all);
     renderRouteChart(all);
+    renderPaxChart(all);
+    renderRecent(all);
 }
 
 function chooseRange(event) {
