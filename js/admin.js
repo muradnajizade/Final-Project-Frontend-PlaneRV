@@ -19,6 +19,23 @@ const translations = {
         "sc.d5": "Fri",
         "sc.d6": "Sat",
         "sc.d7": "Sun",
+        "sc.addTitle": "Add schedule",
+        "sc.editTitle": "Edit schedule",
+        "sc.dep": "Departure",
+        "sc.arr": "Arrival",
+        "sc.validFrom": "Valid from",
+        "sc.validTo": "Valid to",
+        "sc.errFlight": "Select a flight.",
+        "sc.errDays": "Choose at least one day.",
+        "sc.errTime": "Enter a time.",
+        "sc.errSameTime": "Departure and arrival times cannot be the same.",
+        "sc.errDate": "Choose a date.",
+        "sc.errRange": "End date cannot be before start date.",
+        "sc.added": "Schedule added.",
+        "sc.updated": "Schedule updated.",
+        "sc.deleted": "Schedule deleted.",
+        "sc.deleteTitle": "Delete schedule?",
+        "sc.deleteText": "The schedule of flight {number} will be removed permanently.",
         "rt.empty": "No routes found.",
         "rt.search": "Search by city or airport code",
         "rt.add": "Add route",
@@ -88,6 +105,23 @@ const translations = {
         "sc.d5": "Cümə",
         "sc.d6": "Şən",
         "sc.d7": "Baz",
+        "sc.addTitle": "Cədvəl əlavə et",
+        "sc.editTitle": "Cədvəli redaktə et",
+        "sc.dep": "Yola düşmə",
+        "sc.arr": "Gəliş",
+        "sc.validFrom": "Başlanğıc tarixi",
+        "sc.validTo": "Bitmə tarixi",
+        "sc.errFlight": "Reys seçin.",
+        "sc.errDays": "Ən azı bir gün seçin.",
+        "sc.errTime": "Saatı daxil edin.",
+        "sc.errSameTime": "Yola düşmə və gəliş saatı eyni ola bilməz.",
+        "sc.errDate": "Tarix seçin.",
+        "sc.errRange": "Bitmə tarixi başlanğıc tarixindən əvvəl ola bilməz.",
+        "sc.added": "Cədvəl əlavə edildi.",
+        "sc.updated": "Cədvəl yeniləndi.",
+        "sc.deleted": "Cədvəl silindi.",
+        "sc.deleteTitle": "Cədvəl silinsin?",
+        "sc.deleteText": "{number} reysinin cədvəli həmişəlik silinəcək.",
         "rt.empty": "Marşrut tapılmadı.",
         "rt.search": "Şəhər və ya hava limanı kodu ilə axtar",
         "rt.add": "Marşrut əlavə et",
@@ -157,6 +191,23 @@ const translations = {
         "sc.d5": "Пт",
         "sc.d6": "Сб",
         "sc.d7": "Вс",
+        "sc.addTitle": "Добавить расписание",
+        "sc.editTitle": "Изменить расписание",
+        "sc.dep": "Вылет",
+        "sc.arr": "Прилёт",
+        "sc.validFrom": "Действует с",
+        "sc.validTo": "Действует до",
+        "sc.errFlight": "Выберите рейс.",
+        "sc.errDays": "Выберите хотя бы один день.",
+        "sc.errTime": "Введите время.",
+        "sc.errSameTime": "Время вылета и прилёта не может совпадать.",
+        "sc.errDate": "Выберите дату.",
+        "sc.errRange": "Дата окончания не может быть раньше даты начала.",
+        "sc.added": "Расписание добавлено.",
+        "sc.updated": "Расписание обновлено.",
+        "sc.deleted": "Расписание удалено.",
+        "sc.deleteTitle": "Удалить расписание?",
+        "sc.deleteText": "Расписание рейса {number} будет удалено безвозвратно.",
         "rt.empty": "Маршруты не найдены.",
         "rt.search": "Поиск по городу или коду аэропорта",
         "rt.add": "Добавить маршрут",
@@ -238,6 +289,18 @@ const scheduleEmpty = document.getElementById("scheduleEmpty");
 const scheduleSearch = document.getElementById("scheduleSearch");
 const scheduleFilter = document.getElementById("scheduleFilter");
 const addScheduleBtn = document.getElementById("addScheduleBtn");
+const scheduleModal = document.getElementById("scheduleModal");
+const scheduleModalTitle = document.getElementById("scheduleModalTitle");
+const scheduleForm = document.getElementById("scheduleForm");
+const closeScheduleModalBtn = document.getElementById("closeScheduleModal");
+const cancelScheduleModalBtn = document.getElementById("cancelScheduleModal");
+const sFlight = document.getElementById("sFlight");
+const sDays = document.getElementById("sDays");
+const sDep = document.getElementById("sDep");
+const sArr = document.getElementById("sArr");
+const sFrom = document.getElementById("sFrom");
+const sTo = document.getElementById("sTo");
+const sStatus = document.getElementById("sStatus");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
@@ -269,6 +332,7 @@ const confirmDeleteBtn = document.getElementById("confirmDelete");
 let toastTimer = null;
 let editingId = null;
 let editingRouteId = null;
+let editingScheduleId = null;
 let deletingId = null;
 let deletingKind = "flight";
 
@@ -329,6 +393,11 @@ function applyLanguage(lang) {
     renderSchedules();
     if (!flightModal.classList.contains("hidden")) {
         flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
+        refreshErrors();
+    }
+    if (!scheduleModal.classList.contains("hidden")) {
+        scheduleModalTitle.textContent = t(editingScheduleId === null ? "sc.addTitle" : "sc.editTitle");
+        fillFlightOptions(Number(sFlight.value));
         refreshErrors();
     }
     if (!routeModal.classList.contains("hidden")) {
@@ -548,6 +617,146 @@ function renderSchedules() {
         scheduleRows.appendChild(row);
     });
     scheduleEmpty.classList.toggle("hidden", visible.length > 0);
+}
+
+function setScheduleError(name, key) {
+    const box = document.querySelector('.ad-error[data-for="schedule-' + name + '"]');
+    box.parentElement.classList.toggle("invalid", Boolean(key));
+    if (key) {
+        box.dataset.i18n = key;
+        box.textContent = t(key);
+    } else {
+        delete box.dataset.i18n;
+        box.textContent = "";
+    }
+}
+
+function clearScheduleErrors() {
+    ["flight", "days", "dep", "arr", "from", "to"].forEach(function (name) {
+        setScheduleError(name, "");
+    });
+}
+
+function fillFlightOptions(selectedId) {
+    const labels = cityLabels[currentLang];
+    sFlight.innerHTML = "";
+    flights.forEach(function (flight) {
+        const option = document.createElement("option");
+        option.value = flight.id;
+        option.textContent = flight.number + " · " + labels[flight.from] + " → " + labels[flight.to];
+        sFlight.appendChild(option);
+    });
+    if (selectedId && findFlight(selectedId)) {
+        sFlight.value = selectedId;
+    }
+}
+
+function getPickedDays() {
+    const picked = [];
+    sDays.querySelectorAll("input").forEach(function (box) {
+        if (box.checked) {
+            picked.push(Number(box.value));
+        }
+    });
+    return picked;
+}
+
+function openScheduleModal(schedule) {
+    clearScheduleErrors();
+    editingScheduleId = schedule ? schedule.id : null;
+    scheduleModalTitle.textContent = t(schedule ? "sc.editTitle" : "sc.addTitle");
+    fillFlightOptions(schedule ? schedule.flightId : 0);
+    sDays.querySelectorAll("input").forEach(function (box) {
+        box.checked = schedule ? schedule.days.indexOf(Number(box.value)) !== -1 : false;
+    });
+    sDep.value = schedule ? schedule.dep : "";
+    sArr.value = schedule ? schedule.arr : "";
+    sFrom.value = schedule ? schedule.validFrom : "";
+    sTo.value = schedule ? schedule.validTo : "";
+    sStatus.value = schedule ? schedule.status : "active";
+    scheduleModal.classList.remove("hidden");
+    sFlight.focus();
+}
+
+function closeScheduleModal() {
+    scheduleModal.classList.add("hidden");
+    editingScheduleId = null;
+}
+
+function validateSchedule() {
+    clearScheduleErrors();
+    let valid = true;
+    if (!sFlight.value || !findFlight(Number(sFlight.value))) {
+        setScheduleError("flight", "sc.errFlight");
+        valid = false;
+    }
+    if (getPickedDays().length === 0) {
+        setScheduleError("days", "sc.errDays");
+        sDays.classList.add("invalid");
+        valid = false;
+    } else {
+        sDays.classList.remove("invalid");
+    }
+    if (!sDep.value) {
+        setScheduleError("dep", "sc.errTime");
+        valid = false;
+    }
+    if (!sArr.value) {
+        setScheduleError("arr", "sc.errTime");
+        valid = false;
+    } else if (sDep.value && sDep.value === sArr.value) {
+        setScheduleError("arr", "sc.errSameTime");
+        valid = false;
+    }
+    if (!sFrom.value) {
+        setScheduleError("from", "sc.errDate");
+        valid = false;
+    }
+    if (!sTo.value) {
+        setScheduleError("to", "sc.errDate");
+        valid = false;
+    } else if (sFrom.value && sTo.value < sFrom.value) {
+        setScheduleError("to", "sc.errRange");
+        valid = false;
+    }
+    return valid;
+}
+
+function submitSchedule(event) {
+    event.preventDefault();
+    if (!validateSchedule()) {
+        return;
+    }
+    const data = {
+        flightId: Number(sFlight.value),
+        days: getPickedDays(),
+        dep: sDep.value,
+        arr: sArr.value,
+        validFrom: sFrom.value,
+        validTo: sTo.value,
+        status: sStatus.value
+    };
+    const message = editingScheduleId === null ? "sc.added" : "sc.updated";
+    if (editingScheduleId === null) {
+        const nextId = schedules.reduce(function (max, schedule) { return Math.max(max, schedule.id); }, 0) + 1;
+        schedules.push(Object.assign({ id: nextId }, data));
+    } else {
+        schedules = schedules.map(function (schedule) {
+            return schedule.id === editingScheduleId ? Object.assign({ id: editingScheduleId }, data) : schedule;
+        });
+    }
+    saveSchedules();
+    closeScheduleModal();
+    renderSchedules();
+    showToast(message);
+}
+
+function handleScheduleRowClick(event) {
+    const editButton = event.target.closest("[data-edit-schedule]");
+    if (editButton) {
+        const id = Number(editButton.dataset.editSchedule);
+        openScheduleModal(schedules.find(function (schedule) { return schedule.id === id; }));
+    }
 }
 
 function setRouteError(name, key) {
@@ -918,6 +1127,7 @@ document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
         closeFlightModal();
         closeRouteModal();
+        closeScheduleModal();
         closeDeleteModal();
     }
 });
@@ -942,6 +1152,18 @@ routeModal.addEventListener("click", function (event) {
 });
 routeForm.addEventListener("submit", submitRoute);
 routeRows.addEventListener("click", handleRouteRowClick);
+addScheduleBtn.addEventListener("click", function () {
+    openScheduleModal(null);
+});
+closeScheduleModalBtn.addEventListener("click", closeScheduleModal);
+cancelScheduleModalBtn.addEventListener("click", closeScheduleModal);
+scheduleModal.addEventListener("click", function (event) {
+    if (event.target === scheduleModal) {
+        closeScheduleModal();
+    }
+});
+scheduleForm.addEventListener("submit", submitSchedule);
+scheduleRows.addEventListener("click", handleScheduleRowClick);
 scheduleSearch.addEventListener("input", renderSchedules);
 scheduleFilter.addEventListener("change", renderSchedules);
 routeSearch.addEventListener("input", renderRoutes);
