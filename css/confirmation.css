@@ -562,3 +562,7 @@
         grid-template-columns: 1fr;
     }
 }
+
+.cf-contact strong.cf-paid {
+    color: #15803d;
+}
