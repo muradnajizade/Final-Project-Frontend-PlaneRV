@@ -211,6 +211,7 @@ const adBackdrop = document.getElementById("adBackdrop");
 const adBurger = document.getElementById("adBurger");
 const adToast = document.getElementById("adToast");
 const deleteModal = document.getElementById("deleteModal");
+const deleteTitle = document.getElementById("deleteTitle");
 const deleteText = document.getElementById("deleteText");
 const cancelDeleteBtn = document.getElementById("cancelDelete");
 const confirmDeleteBtn = document.getElementById("confirmDelete");
@@ -219,6 +220,7 @@ let toastTimer = null;
 let editingId = null;
 let editingRouteId = null;
 let deletingId = null;
+let deletingKind = "flight";
 
 const langBox = document.getElementById("adLang");
 const langToggle = document.getElementById("adLangToggle");
@@ -494,6 +496,11 @@ function submitRoute(event) {
 }
 
 function handleRouteRowClick(event) {
+    const deleteButton = event.target.closest("[data-delete-route]");
+    if (deleteButton) {
+        openDeleteModal("route", Number(deleteButton.dataset.deleteRoute));
+        return;
+    }
     const editButton = event.target.closest("[data-edit-route]");
     if (editButton) {
         const id = Number(editButton.dataset.editRoute);
@@ -626,13 +633,23 @@ function showToast(key) {
 }
 
 function fillDeleteText() {
+    if (deletingKind === "route") {
+        const route = routes.find(function (item) { return item.id === deletingId; });
+        deleteTitle.textContent = t("rt.deleteTitle");
+        if (route) {
+            deleteText.textContent = t("rt.deleteText", { from: route.from, to: route.to });
+        }
+        return;
+    }
     const flight = flights.find(function (item) { return item.id === deletingId; });
+    deleteTitle.textContent = t("fl.deleteTitle");
     if (flight) {
         deleteText.textContent = t("fl.deleteText", { number: flight.number, from: flight.from, to: flight.to });
     }
 }
 
-function openDeleteModal(id) {
+function openDeleteModal(kind, id) {
+    deletingKind = kind;
     deletingId = id;
     fillDeleteText();
     deleteModal.classList.remove("hidden");
@@ -644,6 +661,14 @@ function closeDeleteModal() {
 }
 
 function confirmDelete() {
+    if (deletingKind === "route") {
+        routes = routes.filter(function (route) { return route.id !== deletingId; });
+        saveRoutes();
+        closeDeleteModal();
+        renderRoutes();
+        showToast("rt.deleted");
+        return;
+    }
     flights = flights.filter(function (flight) { return flight.id !== deletingId; });
     saveFlights();
     closeDeleteModal();
@@ -654,7 +679,7 @@ function confirmDelete() {
 function handleRowClick(event) {
     const deleteButton = event.target.closest("[data-delete]");
     if (deleteButton) {
-        openDeleteModal(Number(deleteButton.dataset.delete));
+        openDeleteModal("flight", Number(deleteButton.dataset.delete));
         return;
     }
     const editButton = event.target.closest("[data-edit]");
