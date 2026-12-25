@@ -6,6 +6,20 @@ const translations = {
         "ad.routes": "Routes",
         "ad.schedules": "Schedules",
         "ad.seats": "Seat inventory",
+        "se.summary": "Seat summary",
+        "se.fees": "Seat fees",
+        "se.preferred": "Preferred",
+        "se.legroom": "Extra legroom",
+        "se.standard": "Standard",
+        "se.blocked": "Blocked",
+        "se.available": "Available",
+        "se.total": "Total seats",
+        "se.unblockAll": "Unblock all seats",
+        "se.errFee": "Enter a fee of 0 or more.",
+        "se.feesSaved": "Seat fees saved.",
+        "se.unblocked": "All seats unblocked.",
+        "se.hint": "Click a seat to block or unblock it.",
+        "se.noFlights": "No flights available.",
         "sc.search": "Search by flight number or city",
         "sc.add": "Add schedule",
         "sc.days": "Days",
@@ -93,6 +107,20 @@ const translations = {
         "ad.routes": "Marşrutlar",
         "ad.schedules": "Cədvəllər",
         "ad.seats": "Oturacaq inventarı",
+        "se.summary": "Oturacaq xülasəsi",
+        "se.fees": "Oturacaq haqqı",
+        "se.preferred": "Üstünlük verilən",
+        "se.legroom": "Əlavə ayaq yeri",
+        "se.standard": "Standart",
+        "se.blocked": "Bloklanıb",
+        "se.available": "Boş",
+        "se.total": "Cəmi oturacaq",
+        "se.unblockAll": "Bütün oturacaqları blokdan çıxar",
+        "se.errFee": "0 və ya daha böyük haqq daxil edin.",
+        "se.feesSaved": "Oturacaq haqları yadda saxlanıldı.",
+        "se.unblocked": "Bütün oturacaqlar blokdan çıxarıldı.",
+        "se.hint": "Oturacağı bloklamaq və ya blokdan çıxarmaq üçün üzərinə klikləyin.",
+        "se.noFlights": "Reys yoxdur.",
         "sc.search": "Reys nömrəsi və ya şəhər üzrə axtar",
         "sc.add": "Cədvəl əlavə et",
         "sc.days": "Günlər",
@@ -180,6 +208,20 @@ const translations = {
         "ad.routes": "Маршруты",
         "ad.schedules": "Расписание",
         "ad.seats": "Инвентарь мест",
+        "se.summary": "Сводка по местам",
+        "se.fees": "Плата за места",
+        "se.preferred": "Предпочтительные",
+        "se.legroom": "Больше места для ног",
+        "se.standard": "Стандартные",
+        "se.blocked": "Заблокировано",
+        "se.available": "Свободно",
+        "se.total": "Всего мест",
+        "se.unblockAll": "Разблокировать все места",
+        "se.errFee": "Введите плату 0 или больше.",
+        "se.feesSaved": "Плата за места сохранена.",
+        "se.unblocked": "Все места разблокированы.",
+        "se.hint": "Нажмите на место, чтобы заблокировать или разблокировать его.",
+        "se.noFlights": "Нет рейсов.",
         "sc.search": "Поиск по номеру рейса или городу",
         "sc.add": "Добавить расписание",
         "sc.days": "Дни",
@@ -304,6 +346,14 @@ const sArr = document.getElementById("sArr");
 const sFrom = document.getElementById("sFrom");
 const sTo = document.getElementById("sTo");
 const sStatus = document.getElementById("sStatus");
+const seatFlight = document.getElementById("seatFlight");
+const seatMap = document.getElementById("seatMap");
+const seatLegend = document.getElementById("seatLegend");
+const seatSummary = document.getElementById("seatSummary");
+const feeForm = document.getElementById("feeForm");
+const feePreferred = document.getElementById("feePreferred");
+const feeLegroom = document.getElementById("feeLegroom");
+const unblockAllBtn = document.getElementById("unblockAllBtn");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
@@ -394,6 +444,7 @@ function applyLanguage(lang) {
     renderFlights();
     renderRoutes();
     renderSchedules();
+    renderSeats();
     if (!flightModal.classList.contains("hidden")) {
         flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
         refreshErrors();
@@ -620,6 +671,130 @@ function renderSchedules() {
         scheduleRows.appendChild(row);
     });
     scheduleEmpty.classList.toggle("hidden", visible.length > 0);
+}
+
+const seatColumns = ["A", "B", "C", "D", "E", "F"];
+const seatRows = 28;
+const exitSeatRows = [12, 13];
+const preferredSeatRows = [1, 2, 3];
+const defaultSeatFees = { preferred: 10, legroom: 20 };
+
+let seatData = loadSeatData();
+let seatFlightId = 0;
+
+function loadSeatData() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayAdminSeats"));
+        if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+            return saved;
+        }
+    } catch (error) {
+        return {};
+    }
+    return {};
+}
+
+function saveSeatData() {
+    try {
+        localStorage.setItem("jetwayAdminSeats", JSON.stringify(seatData));
+    } catch (error) {
+        return;
+    }
+}
+
+function getSeatEntry(flightId) {
+    if (!seatData[flightId]) {
+        seatData[flightId] = { blocked: [], fees: { preferred: defaultSeatFees.preferred, legroom: defaultSeatFees.legroom } };
+    }
+    return seatData[flightId];
+}
+
+function getSeatKind(row) {
+    if (exitSeatRows.indexOf(row) !== -1) {
+        return "legroom";
+    }
+    if (preferredSeatRows.indexOf(row) !== -1) {
+        return "preferred";
+    }
+    return "standard";
+}
+
+function fillSeatFlightOptions() {
+    const labels = cityLabels[currentLang];
+    const previous = seatFlightId;
+    seatFlight.innerHTML = "";
+    flights.forEach(function (flight) {
+        const option = document.createElement("option");
+        option.value = flight.id;
+        option.textContent = flight.number + " · " + labels[flight.from] + " → " + labels[flight.to];
+        seatFlight.appendChild(option);
+    });
+    if (flights.length === 0) {
+        seatFlightId = 0;
+        return;
+    }
+    seatFlightId = previous && findFlight(previous) ? previous : flights[0].id;
+    seatFlight.value = seatFlightId;
+}
+
+function renderSeatLegend(entry) {
+    seatLegend.innerHTML =
+        '<li><span class="ad-legend-box standard"></span>' + t("se.standard") + "</li>" +
+        '<li><span class="ad-legend-box preferred"></span>' + t("se.preferred") + " · +₼" + entry.fees.preferred + "</li>" +
+        '<li><span class="ad-legend-box legroom"></span>' + t("se.legroom") + " · +₼" + entry.fees.legroom + "</li>" +
+        '<li><span class="ad-legend-box blocked"></span>' + t("se.blocked") + "</li>";
+}
+
+function renderSeatSummary(entry) {
+    const total = seatRows * seatColumns.length;
+    const blocked = entry.blocked.length;
+    const counts = { standard: 0, preferred: 0, legroom: 0 };
+    for (let row = 1; row <= seatRows; row++) {
+        counts[getSeatKind(row)] += seatColumns.length;
+    }
+    seatSummary.innerHTML =
+        '<div class="ad-stat"><span>' + t("se.total") + "</span><strong>" + total + "</strong></div>" +
+        '<div class="ad-stat"><span>' + t("se.available") + "</span><strong>" + (total - blocked) + "</strong></div>" +
+        '<div class="ad-stat"><span>' + t("se.blocked") + '</span><strong class="red">' + blocked + "</strong></div>" +
+        '<div class="ad-stat"><span>' + t("se.standard") + "</span><strong>" + counts.standard + "</strong></div>" +
+        '<div class="ad-stat"><span>' + t("se.preferred") + "</span><strong>" + counts.preferred + "</strong></div>" +
+        '<div class="ad-stat"><span>' + t("se.legroom") + "</span><strong>" + counts.legroom + "</strong></div>";
+}
+
+function renderSeatMap(entry) {
+    let html = '<p class="ad-seat-hint">' + t("se.hint") + "</p><div class=\"ad-seat-head\"><span></span>";
+    seatColumns.forEach(function (letter, index) {
+        html += (index === 3 ? '<span class="ad-aisle"></span>' : "") + "<span>" + letter + "</span>";
+    });
+    html += "</div>";
+    for (let row = 1; row <= seatRows; row++) {
+        const kind = getSeatKind(row);
+        html += '<div class="ad-seat-row ' + kind + '"><span class="ad-row-no">' + row + "</span>";
+        seatColumns.forEach(function (letter, index) {
+            const id = row + letter;
+            const blocked = entry.blocked.indexOf(id) !== -1;
+            html += (index === 3 ? '<span class="ad-aisle"></span>' : "") +
+                '<button type="button" class="ad-seat ' + kind + (blocked ? " blocked" : "") + '" data-seat="' + id + '" title="' + id + '">' + letter + "</button>";
+        });
+        html += "</div>";
+    }
+    seatMap.innerHTML = html;
+}
+
+function renderSeats() {
+    fillSeatFlightOptions();
+    if (!seatFlightId) {
+        seatMap.innerHTML = '<p class="ad-seat-hint">' + t("se.noFlights") + "</p>";
+        seatSummary.innerHTML = "";
+        seatLegend.innerHTML = "";
+        return;
+    }
+    const entry = getSeatEntry(seatFlightId);
+    feePreferred.value = entry.fees.preferred;
+    feeLegroom.value = entry.fees.legroom;
+    renderSeatLegend(entry);
+    renderSeatSummary(entry);
+    renderSeatMap(entry);
 }
 
 function setScheduleError(name, key) {
