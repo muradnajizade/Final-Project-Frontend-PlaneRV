@@ -1,0 +1,110 @@
+.card-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 380px;
+    margin: 0 auto 26px;
+    padding: 22px 24px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--navy) 0%, #1e4fd8 100%);
+    color: var(--white);
+    box-shadow: 0 14px 34px rgba(11, 31, 75, 0.25);
+}
+
+.card-preview-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 26px;
+    color: #f5c451;
+}
+
+.card-brand {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    font-style: italic;
+    color: var(--white);
+}
+
+.card-preview-number {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    white-space: nowrap;
+}
+
+.card-preview-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.card-preview-bottom small {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #b6c6ec;
+}
+
+.card-preview-bottom strong {
+    display: block;
+    overflow: hidden;
+    max-width: 210px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+}
+
+.form-field.full {
+    grid-column: 1 / -1;
+}
+
+.pay-demo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 20px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--blue-light);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--navy);
+}
+
+.pay-demo i {
+    margin-top: 2px;
+    color: var(--blue);
+}
+
+.continue-btn.processing {
+    pointer-events: none;
+    opacity: 0.85;
+}
+
+.continue-btn.processing i {
+    animation: pay-spin 0.9s linear infinite;
+}
+
+@keyframes pay-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 640px) {
+    .card-preview {
+        padding: 18px;
+    }
+
+    .card-preview-number {
+        font-size: 17px;
+        letter-spacing: 1px;
+    }
+}
