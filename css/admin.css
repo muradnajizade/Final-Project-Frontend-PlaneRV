@@ -828,6 +828,7 @@ button {
 
 .ad-seat-card {
     padding: 24px;
+    overflow-x: auto;
 }
 
 .ad-seat-side {
@@ -996,4 +997,30 @@ button {
 
 .ad-seat:hover {
     transform: scale(1.08);
+}
+
+@media (max-width: 1100px) {
+    .ad-seat-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .ad-seat-card {
+        padding: 16px 8px;
+    }
+
+    .ad-seat,
+    .ad-seat-head span,
+    .ad-row-no {
+        width: 34px;
+    }
+
+    .ad-aisle {
+        width: 18px !important;
+    }
+
+    .ad-select-wide {
+        max-width: none;
+    }
 }
