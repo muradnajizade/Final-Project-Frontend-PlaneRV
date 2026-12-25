@@ -111,7 +111,43 @@
                         </div>
                     </div>
                 </section>
-                <section class="ad-panel hidden" id="routesPanel" data-panel="routes"></section>
+                <section class="ad-panel hidden" id="routesPanel" data-panel="routes">
+                    <div class="ad-toolbar">
+                        <div class="ad-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="routeSearch" data-i18n-placeholder="rt.search" placeholder="Search by city or airport code">
+                        </div>
+                        <select class="ad-select" id="routeFilter">
+                            <option value="all" data-i18n="fl.all">All statuses</option>
+                            <option value="active" data-i18n="rt.active">Active</option>
+                            <option value="inactive" data-i18n="rt.inactive">Inactive</option>
+                        </select>
+                        <button type="button" class="ad-primary" id="addRouteBtn">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="rt.add">Add route</span>
+                        </button>
+                    </div>
+                    <div class="ad-card">
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="fl.route">Route</th>
+                                        <th data-i18n="rt.distance">Distance</th>
+                                        <th data-i18n="rt.duration">Duration</th>
+                                        <th data-i18n="fl.status">Status</th>
+                                        <th data-i18n="fl.actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="routeRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="ad-empty hidden" id="routeEmpty">
+                            <i class="fa-solid fa-route"></i>
+                            <p data-i18n="rt.empty">No routes found.</p>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>
