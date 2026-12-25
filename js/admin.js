@@ -1233,6 +1233,7 @@ function submitFlight(event) {
     saveFlights();
     closeFlightModal();
     renderFlights();
+    renderSeats();
     showToast(message);
 }
 
@@ -1301,11 +1302,14 @@ function confirmDelete() {
     }
     flights = flights.filter(function (flight) { return flight.id !== deletingId; });
     schedules = schedules.filter(function (schedule) { return schedule.flightId !== deletingId; });
+    delete seatData[deletingId];
     saveFlights();
     saveSchedules();
+    saveSeatData();
     closeDeleteModal();
     renderFlights();
     renderSchedules();
+    renderSeats();
     showToast("fl.deleted");
 }
 
