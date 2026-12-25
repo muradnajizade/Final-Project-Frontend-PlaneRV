@@ -152,7 +152,45 @@
                         </div>
                     </div>
                 </section>
-                <section class="ad-panel hidden" id="schedulesPanel" data-panel="schedules"></section>
+                <section class="ad-panel hidden" id="schedulesPanel" data-panel="schedules">
+                    <div class="ad-toolbar">
+                        <div class="ad-search">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="scheduleSearch" data-i18n-placeholder="sc.search" placeholder="Search by flight number or city">
+                        </div>
+                        <select class="ad-select" id="scheduleFilter">
+                            <option value="all" data-i18n="fl.all">All statuses</option>
+                            <option value="active" data-i18n="rt.active">Active</option>
+                            <option value="inactive" data-i18n="rt.inactive">Inactive</option>
+                        </select>
+                        <button type="button" class="ad-primary" id="addScheduleBtn">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="sc.add">Add schedule</span>
+                        </button>
+                    </div>
+                    <div class="ad-card">
+                        <div class="ad-table-wrap">
+                            <table class="ad-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="fl.number">Flight</th>
+                                        <th data-i18n="fl.route">Route</th>
+                                        <th data-i18n="sc.days">Days</th>
+                                        <th data-i18n="sc.times">Times</th>
+                                        <th data-i18n="sc.period">Valid period</th>
+                                        <th data-i18n="fl.status">Status</th>
+                                        <th data-i18n="fl.actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="scheduleRows"></tbody>
+                            </table>
+                        </div>
+                        <div class="ad-empty hidden" id="scheduleEmpty">
+                            <i class="fa-solid fa-calendar-xmark"></i>
+                            <p data-i18n="sc.empty">No schedules found.</p>
+                        </div>
+                    </div>
+                </section>
             </main>
         </div>
     </div>

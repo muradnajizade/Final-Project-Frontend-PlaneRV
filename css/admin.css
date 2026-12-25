@@ -726,3 +726,43 @@ button {
         bottom: 16px;
     }
 }
+
+.ad-days {
+    display: flex;
+    gap: 4px;
+}
+
+.ad-day {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 26px;
+    border-radius: 7px;
+    background: #eef2f7;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+}
+
+.ad-day.on {
+    background: var(--blue-light);
+    color: var(--blue);
+}
+
+.ad-time {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.ad-time i {
+    font-size: 11px;
+    color: var(--blue);
+}
+
+.ad-muted {
+    font-size: 13px;
+    color: var(--muted);
+}
