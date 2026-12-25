@@ -6,6 +6,35 @@ const translations = {
         "ad.routes": "Routes",
         "ad.schedules": "Schedules",
         "ad.seats": "Seat inventory",
+        "ad.dashboard": "Dashboard",
+        "db.days7": "7 days",
+        "db.days30": "30 days",
+        "db.days90": "90 days",
+        "db.sample": "Include sample data",
+        "db.revenueTitle": "Revenue over time",
+        "db.routesTitle": "Top routes by bookings",
+        "db.paxTitle": "Passengers by type",
+        "db.recentTitle": "Recent bookings",
+        "db.pnr": "PNR",
+        "db.travellers": "Travellers",
+        "db.created": "Booked",
+        "db.total": "Total",
+        "db.noBookings": "No bookings in this period.",
+        "db.revenue": "Revenue",
+        "db.bookings": "Bookings",
+        "db.passengers": "Passengers",
+        "db.avg": "Average booking",
+        "db.vsPrev": "vs previous {n} days",
+        "db.activeFlights": "Active flights",
+        "db.activeRoutes": "Active routes",
+        "db.activeSchedules": "Active schedules",
+        "db.ofTotal": "of {n} total",
+        "db.noChange": "No change",
+        "db.adults": "Adults",
+        "db.children": "Children",
+        "db.infants": "Infants",
+        "db.confirmed": "Confirmed",
+        "db.sampleTag": "Sample",
         "se.summary": "Seat summary",
         "se.fees": "Seat fees",
         "se.preferred": "Preferred",
@@ -107,6 +136,35 @@ const translations = {
         "ad.routes": "Marşrutlar",
         "ad.schedules": "Cədvəllər",
         "ad.seats": "Oturacaq inventarı",
+        "ad.dashboard": "Panel",
+        "db.days7": "7 gün",
+        "db.days30": "30 gün",
+        "db.days90": "90 gün",
+        "db.sample": "Nümunə datanı daxil et",
+        "db.revenueTitle": "Zamana görə gəlir",
+        "db.routesTitle": "Bronlara görə top marşrutlar",
+        "db.paxTitle": "Növlərə görə sərnişinlər",
+        "db.recentTitle": "Son bronlar",
+        "db.pnr": "PNR",
+        "db.travellers": "Sərnişinlər",
+        "db.created": "Bron tarixi",
+        "db.total": "Cəmi",
+        "db.noBookings": "Bu dövrdə bron yoxdur.",
+        "db.revenue": "Gəlir",
+        "db.bookings": "Bronlar",
+        "db.passengers": "Sərnişinlər",
+        "db.avg": "Orta bron məbləği",
+        "db.vsPrev": "əvvəlki {n} günlə müqayisədə",
+        "db.activeFlights": "Aktiv reyslər",
+        "db.activeRoutes": "Aktiv marşrutlar",
+        "db.activeSchedules": "Aktiv cədvəllər",
+        "db.ofTotal": "cəmi {n}-dən",
+        "db.noChange": "Dəyişiklik yoxdur",
+        "db.adults": "Böyüklər",
+        "db.children": "Uşaqlar",
+        "db.infants": "Körpələr",
+        "db.confirmed": "Təsdiqlənib",
+        "db.sampleTag": "Nümunə",
         "se.summary": "Oturacaq xülasəsi",
         "se.fees": "Oturacaq haqqı",
         "se.preferred": "Üstünlük verilən",
@@ -208,6 +266,35 @@ const translations = {
         "ad.routes": "Маршруты",
         "ad.schedules": "Расписание",
         "ad.seats": "Инвентарь мест",
+        "ad.dashboard": "Панель",
+        "db.days7": "7 дней",
+        "db.days30": "30 дней",
+        "db.days90": "90 дней",
+        "db.sample": "Включить пример данных",
+        "db.revenueTitle": "Выручка по времени",
+        "db.routesTitle": "Топ маршрутов по бронированиям",
+        "db.paxTitle": "Пассажиры по типам",
+        "db.recentTitle": "Последние бронирования",
+        "db.pnr": "PNR",
+        "db.travellers": "Пассажиры",
+        "db.created": "Дата брони",
+        "db.total": "Итого",
+        "db.noBookings": "Нет бронирований за этот период.",
+        "db.revenue": "Выручка",
+        "db.bookings": "Бронирования",
+        "db.passengers": "Пассажиры",
+        "db.avg": "Средний чек",
+        "db.vsPrev": "по сравнению с пред. {n} дн.",
+        "db.activeFlights": "Активные рейсы",
+        "db.activeRoutes": "Активные маршруты",
+        "db.activeSchedules": "Активные расписания",
+        "db.ofTotal": "из {n} всего",
+        "db.noChange": "Без изменений",
+        "db.adults": "Взрослые",
+        "db.children": "Дети",
+        "db.infants": "Младенцы",
+        "db.confirmed": "Подтверждено",
+        "db.sampleTag": "Пример",
         "se.summary": "Сводка по местам",
         "se.fees": "Плата за места",
         "se.preferred": "Предпочтительные",
@@ -354,6 +441,15 @@ const feeForm = document.getElementById("feeForm");
 const feePreferred = document.getElementById("feePreferred");
 const feeLegroom = document.getElementById("feeLegroom");
 const unblockAllBtn = document.getElementById("unblockAllBtn");
+const dashKpis = document.getElementById("dashKpis");
+const revenueChart = document.getElementById("revenueChart");
+const routeChart = document.getElementById("routeChart");
+const paxChart = document.getElementById("paxChart");
+const recentRows = document.getElementById("recentRows");
+const recentEmpty = document.getElementById("recentEmpty");
+const dashTip = document.getElementById("dashTip");
+const sampleToggle = document.getElementById("sampleToggle");
+const rangeButtons = document.querySelectorAll(".ad-range-btn");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
@@ -445,6 +541,7 @@ function applyLanguage(lang) {
     renderRoutes();
     renderSchedules();
     renderSeats();
+    renderDashboard();
     if (!flightModal.classList.contains("hidden")) {
         flightModalTitle.textContent = t(editingId === null ? "fl.addTitle" : "fl.editTitle");
         refreshErrors();
@@ -820,6 +917,369 @@ function toggleSeat(event) {
     saveSeatData();
     button.classList.toggle("blocked", index === -1);
     renderSeatSummary(entry);
+}
+
+const dayMs = 24 * 60 * 60 * 1000;
+const sampleRoutes = [
+    { to: "IST", number: "JW 101", price: 150, weight: 28 },
+    { to: "DXB", number: "GS 212", price: 330, weight: 18 },
+    { to: "TBS", number: "CW 305", price: 95, weight: 14 },
+    { to: "LHR", number: "JW 640", price: 520, weight: 12 },
+    { to: "AYT", number: "AJ 520", price: 210, weight: 10 },
+    { to: "DOH", number: "GS 733", price: 380, weight: 8 },
+    { to: "ALA", number: "SR 410", price: 260, weight: 5 }
+];
+
+let dashDays = 30;
+
+function createSeeded(seed) {
+    let value = seed;
+    return function () {
+        value = (value * 1664525 + 1013904223) % 4294967296;
+        return value / 4294967296;
+    };
+}
+
+function pickWeighted(random) {
+    const total = sampleRoutes.reduce(function (sum, route) { return sum + route.weight; }, 0);
+    let point = random() * total;
+    for (let i = 0; i < sampleRoutes.length; i++) {
+        point -= sampleRoutes[i].weight;
+        if (point <= 0) {
+            return sampleRoutes[i];
+        }
+    }
+    return sampleRoutes[0];
+}
+
+function buildSampleBookings() {
+    const random = createSeeded(20261225);
+    const list = [];
+    const now = Date.now();
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    for (let back = 190; back >= 0; back--) {
+        const perDay = Math.floor(random() * (2 + (190 - back) / 70)) + (random() < 0.5 ? 1 : 0);
+        for (let i = 0; i < perDay; i++) {
+            const route = pickWeighted(random);
+            const adults = 1 + Math.floor(random() * 3);
+            const children = random() < 0.25 ? 1 : 0;
+            const infants = random() < 0.1 ? 1 : 0;
+            const seatFee = Math.floor(random() * 7) * 10;
+            const fare = adults * route.price + children * route.price * 0.75 + infants * route.price * 0.1;
+            let pnr = "";
+            for (let k = 0; k < 6; k++) {
+                pnr += letters[Math.floor(random() * letters.length)];
+            }
+            const created = new Date(now - back * dayMs - Math.floor(random() * dayMs));
+            const departure = new Date(created.getTime() + (3 + Math.floor(random() * 40)) * dayMs);
+            list.push({
+                pnr: pnr,
+                createdAt: created.toISOString(),
+                status: "confirmed",
+                sample: true,
+                flight: { number: route.number, airline: "JetWay Air", from: "GYD", to: route.to, date: departure.toISOString().slice(0, 10), dep: "09:00", arr: "12:00", stops: 0 },
+                counts: { adults: adults, children: children, infants: infants },
+                fares: { total: Math.round(fare + seatFee) }
+            });
+        }
+    }
+    return list;
+}
+
+function loadSampleBookings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayAdminSampleBookings"));
+        if (Array.isArray(saved) && saved.length > 0) {
+            return saved;
+        }
+    } catch (error) {
+        return buildSampleBookings();
+    }
+    const built = buildSampleBookings();
+    try {
+        localStorage.setItem("jetwayAdminSampleBookings", JSON.stringify(built));
+    } catch (error) {
+        return built;
+    }
+    return built;
+}
+
+function loadRealBookings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayBookings"));
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function getDashBookings() {
+    const list = loadRealBookings();
+    return sampleToggle.checked ? list.concat(loadSampleBookings()) : list;
+}
+
+function getPeriodBookings(list, days, offset) {
+    const end = Date.now() - offset * days * dayMs;
+    const start = end - days * dayMs;
+    return list.filter(function (booking) {
+        const time = new Date(booking.createdAt).getTime();
+        return time > start && time <= end;
+    });
+}
+
+function formatMoney(value) {
+    return "₼ " + Math.round(value).toLocaleString("en-US");
+}
+
+function countTravellers(booking) {
+    return booking.counts.adults + booking.counts.children + booking.counts.infants;
+}
+
+function summarize(list) {
+    const revenue = list.reduce(function (sum, booking) { return sum + booking.fares.total; }, 0);
+    const travellers = list.reduce(function (sum, booking) { return sum + countTravellers(booking); }, 0);
+    return { revenue: revenue, bookings: list.length, travellers: travellers, average: list.length ? revenue / list.length : 0 };
+}
+
+function formatDelta(current, previous) {
+    if (!previous) {
+        return '<span class="ad-delta flat">-</span>';
+    }
+    const change = (current - previous) / previous * 100;
+    if (Math.abs(change) < 0.05) {
+        return '<span class="ad-delta flat">' + t("db.noChange") + "</span>";
+    }
+    const up = change > 0;
+    return '<span class="ad-delta ' + (up ? "up" : "down") + '"><i class="fa-solid fa-arrow-' + (up ? "up" : "down") + '"></i> ' +
+        Math.abs(change).toFixed(1) + "%</span> <span class=\"ad-delta-note\">" + t("db.vsPrev", { n: dashDays }) + "</span>";
+}
+
+function buildKpi(label, value, deltaHtml, hero) {
+    return '<div class="ad-card ad-kpi' + (hero ? " hero" : "") + '"><span class="ad-kpi-label">' + label + '</span><strong class="ad-kpi-value">' + value + '</strong><div class="ad-delta-row">' + deltaHtml + "</div></div>";
+}
+
+function buildMiniKpi(label, active, total) {
+    return '<div class="ad-card ad-kpi mini"><span class="ad-kpi-label">' + label + '</span><strong class="ad-kpi-value">' + active + '</strong><span class="ad-delta-note">' + t("db.ofTotal", { n: total }) + "</span></div>";
+}
+
+function renderKpis(all) {
+    const now = summarize(getPeriodBookings(all, dashDays, 0));
+    const before = summarize(getPeriodBookings(all, dashDays, 1));
+    const activeFlights = flights.filter(function (flight) { return flight.status === "active"; }).length;
+    const activeRoutes = routes.filter(function (route) { return route.status === "active"; }).length;
+    const activeSchedules = schedules.filter(function (schedule) { return schedule.status === "active"; }).length;
+    dashKpis.innerHTML = '<div class="ad-kpis">' +
+        buildKpi(t("db.revenue"), formatMoney(now.revenue), formatDelta(now.revenue, before.revenue), true) +
+        buildKpi(t("db.bookings"), now.bookings.toLocaleString("en-US"), formatDelta(now.bookings, before.bookings), false) +
+        buildKpi(t("db.passengers"), now.travellers.toLocaleString("en-US"), formatDelta(now.travellers, before.travellers), false) +
+        buildKpi(t("db.avg"), formatMoney(now.average), formatDelta(now.average, before.average), false) +
+        '</div><div class="ad-kpis minis">' +
+        buildMiniKpi(t("db.activeFlights"), activeFlights, flights.length) +
+        buildMiniKpi(t("db.activeRoutes"), activeRoutes, routes.length) +
+        buildMiniKpi(t("db.activeSchedules"), activeSchedules, schedules.length) + "</div>";
+}
+
+const dateLocales = { en: "en-GB", az: "az", ru: "ru" };
+
+function formatChartDate(date) {
+    return new Intl.DateTimeFormat(dateLocales[currentLang], { day: "numeric", month: "short" }).format(date);
+}
+
+function niceMax(value) {
+    if (value <= 0) {
+        return 10;
+    }
+    const power = Math.pow(10, Math.floor(Math.log10(value)));
+    const steps = [1, 2, 2.5, 5, 10];
+    for (let i = 0; i < steps.length; i++) {
+        if (steps[i] * power >= value) {
+            return steps[i] * power;
+        }
+    }
+    return 10 * power;
+}
+
+function formatCompact(value) {
+    if (value >= 1000) {
+        return "₼ " + (value / 1000).toFixed(value % 1000 === 0 ? 0 : 1) + "k";
+    }
+    return "₼ " + value;
+}
+
+function buildBins(list) {
+    const binDays = dashDays === 90 ? 7 : 1;
+    const count = Math.round(dashDays / binDays) + (dashDays === 90 ? 1 : 0);
+    const binMs = binDays * dayMs;
+    const end = Date.now();
+    const bins = [];
+    for (let i = 0; i < count; i++) {
+        const to = end - (count - 1 - i) * binMs;
+        bins.push({ from: to - binMs, to: to, revenue: 0, bookings: 0 });
+    }
+    list.forEach(function (booking) {
+        const time = new Date(booking.createdAt).getTime();
+        for (let i = 0; i < bins.length; i++) {
+            if (time > bins[i].from && time <= bins[i].to) {
+                bins[i].revenue += booking.fares.total;
+                bins[i].bookings += 1;
+                break;
+            }
+        }
+    });
+    return bins;
+}
+
+function renderRevenueChart(all) {
+    const list = getPeriodBookings(all, dashDays === 90 ? 91 : dashDays, 0);
+    const bins = buildBins(list);
+    const max = niceMax(Math.max.apply(null, bins.map(function (bin) { return bin.revenue; })));
+    let cols = "";
+    bins.forEach(function (bin, index) {
+        const height = bin.revenue > 0 ? Math.max(bin.revenue / max * 100, 1.5) : 0;
+        const label = formatChartDate(new Date(bin.to)) + ": " + formatMoney(bin.revenue) + ", " + bin.bookings + " " + t("db.bookings").toLowerCase();
+        cols += '<button type="button" class="ad-col" data-bin="' + index + '" aria-label="' + label + '"><span class="ad-bar" style="height:' + height + '%"></span></button>';
+    });
+    const first = formatChartDate(new Date(bins[0].to));
+    const middle = formatChartDate(new Date(bins[Math.floor(bins.length / 2)].to));
+    const last = formatChartDate(new Date(bins[bins.length - 1].to));
+    revenueChart.innerHTML =
+        '<div class="ad-chart">' +
+            '<div class="ad-yaxis"><span>' + formatCompact(max) + "</span><span>" + formatCompact(max / 2) + "</span><span>" + formatCompact(0) + "</span></div>" +
+            '<div class="ad-plot"><div class="ad-grid g0"></div><div class="ad-grid g50"></div><div class="ad-grid g100"></div><div class="ad-cols">' + cols + "</div></div>" +
+        "</div>" +
+        '<div class="ad-xaxis"><span>' + first + "</span><span>" + middle + "</span><span>" + last + "</span></div>";
+    revenueChart.dataset.bins = JSON.stringify(bins);
+}
+
+function renderRouteChart(all) {
+    const list = getPeriodBookings(all, dashDays, 0);
+    const labels = cityLabels[currentLang];
+    const totals = {};
+    list.forEach(function (booking) {
+        const key = booking.flight.from + "-" + booking.flight.to;
+        if (!totals[key]) {
+            totals[key] = { from: booking.flight.from, to: booking.flight.to, bookings: 0, revenue: 0 };
+        }
+        totals[key].bookings += 1;
+        totals[key].revenue += booking.fares.total;
+    });
+    const top = Object.keys(totals).map(function (key) { return totals[key]; }).sort(function (a, b) { return b.bookings - a.bookings; }).slice(0, 5);
+    if (top.length === 0) {
+        routeChart.innerHTML = '<p class="ad-chart-empty">' + t("db.noBookings") + "</p>";
+        return;
+    }
+    const max = top[0].bookings;
+    let html = '<ul class="ad-hbars">';
+    top.forEach(function (item) {
+        const name = (labels[item.from] || item.from) + " → " + (labels[item.to] || item.to);
+        const label = name + ": " + item.bookings + " " + t("db.bookings").toLowerCase() + ", " + formatMoney(item.revenue);
+        html += '<li class="ad-hbar" tabindex="0" aria-label="' + label + '" data-tip="' + name + "|" + item.bookings + "|" + item.revenue + '">' +
+            '<span class="ad-hbar-name">' + name + "</span>" +
+            '<span class="ad-hbar-track"><span class="ad-hbar-fill" style="width:' + (item.bookings / max * 100) + '%"></span></span>' +
+            '<span class="ad-hbar-value">' + item.bookings + "</span></li>";
+    });
+    routeChart.innerHTML = html + "</ul>";
+}
+
+function renderPaxChart(all) {
+    const list = getPeriodBookings(all, dashDays, 0);
+    const totals = { adults: 0, children: 0, infants: 0 };
+    list.forEach(function (booking) {
+        totals.adults += booking.counts.adults;
+        totals.children += booking.counts.children;
+        totals.infants += booking.counts.infants;
+    });
+    const sum = totals.adults + totals.children + totals.infants;
+    if (sum === 0) {
+        paxChart.innerHTML = '<p class="ad-chart-empty">' + t("db.noBookings") + "</p>";
+        return;
+    }
+    const kinds = ["adults", "children", "infants"];
+    let bar = '<div class="ad-segbar">';
+    let legend = '<ul class="ad-seglist">';
+    kinds.forEach(function (kind, index) {
+        const share = totals[kind] / sum * 100;
+        if (totals[kind] > 0) {
+            bar += '<span class="ad-seg s' + (index + 1) + '" style="flex:' + totals[kind] + '" title="' + t("db." + kind) + ": " + totals[kind] + '"></span>';
+        }
+        legend += '<li><span class="ad-seg-swatch s' + (index + 1) + '"></span><span class="ad-seg-name">' + t("db." + kind) + '</span><strong>' + totals[kind].toLocaleString("en-US") + '</strong><span class="ad-seg-share">' + share.toFixed(1) + "%</span></li>";
+    });
+    paxChart.innerHTML = bar + "</div>" + legend + "</ul>";
+}
+
+function renderRecent(all) {
+    const list = getPeriodBookings(all, dashDays, 0).sort(function (a, b) {
+        return new Date(b.createdAt) - new Date(a.createdAt);
+    }).slice(0, 6);
+    const labels = cityLabels[currentLang];
+    recentRows.innerHTML = "";
+    list.forEach(function (booking) {
+        const row = document.createElement("tr");
+        const tag = booking.sample ? ' <span class="ad-tag">' + t("db.sampleTag") + "</span>" : "";
+        row.innerHTML =
+            '<td class="ad-strong">' + booking.pnr + tag + "</td>" +
+            '<td><div class="ad-route"><span>' + (labels[booking.flight.from] || booking.flight.from) + '</span><i class="fa-solid fa-arrow-right"></i><span>' + (labels[booking.flight.to] || booking.flight.to) + "</span></div></td>" +
+            "<td>" + countTravellers(booking) + "</td>" +
+            '<td class="ad-muted">' + formatChartDate(new Date(booking.createdAt)) + "</td>" +
+            '<td class="ad-strong">' + formatMoney(booking.fares.total) + "</td>" +
+            '<td><span class="ad-chip active">' + t("db.confirmed") + "</span></td>";
+        recentRows.appendChild(row);
+    });
+    recentEmpty.classList.toggle("hidden", list.length > 0);
+}
+
+function showRouteTip(event) {
+    const row = event.target.closest(".ad-hbar");
+    if (!row) {
+        return;
+    }
+    const parts = row.dataset.tip.split("|");
+    const box = row.getBoundingClientRect();
+    showTip("<strong>" + parts[0] + "</strong><span>" + t("db.bookings") + ": " + parts[1] + "</span><span>" + t("db.revenue") + ": " + formatMoney(Number(parts[2])) + "</span>", box.left + box.width / 2, box.top);
+}
+
+function showTip(html, x, y) {
+    dashTip.innerHTML = html;
+    dashTip.classList.add("show");
+    const width = dashTip.offsetWidth;
+    const left = Math.min(Math.max(x - width / 2, 8), window.innerWidth - width - 8);
+    dashTip.style.left = left + "px";
+    dashTip.style.top = Math.max(y - dashTip.offsetHeight - 14, 8) + "px";
+}
+
+function hideTip() {
+    dashTip.classList.remove("show");
+}
+
+function showRevenueTip(event) {
+    const column = event.target.closest(".ad-col");
+    if (!column) {
+        return;
+    }
+    const bins = JSON.parse(revenueChart.dataset.bins);
+    const bin = bins[Number(column.dataset.bin)];
+    const box = column.getBoundingClientRect();
+    const title = dashDays === 90
+        ? formatChartDate(new Date(bin.from + dayMs)) + " – " + formatChartDate(new Date(bin.to))
+        : formatChartDate(new Date(bin.to));
+    showTip("<strong>" + title + "</strong><span>" + t("db.revenue") + ": " + formatMoney(bin.revenue) + "</span><span>" + t("db.bookings") + ": " + bin.bookings + "</span>", box.left + box.width / 2, box.top + box.height - (box.height * bin.revenue / niceMax(Math.max.apply(null, bins.map(function (item) { return item.revenue; })))) );
+}
+
+function renderDashboard() {
+    const all = getDashBookings();
+    renderKpis(all);
+    renderRevenueChart(all);
+    renderRouteChart(all);
+    renderPaxChart(all);
+    renderRecent(all);
+}
+
+function chooseRange(event) {
+    dashDays = Number(event.currentTarget.dataset.days);
+    rangeButtons.forEach(function (button) {
+        button.classList.toggle("active", button === event.currentTarget);
+    });
+    renderDashboard();
 }
 
 function setFeeError(name, key) {
@@ -1455,6 +1915,18 @@ scheduleForm.addEventListener("submit", submitSchedule);
 scheduleRows.addEventListener("click", handleScheduleRowClick);
 feeForm.addEventListener("submit", submitFees);
 unblockAllBtn.addEventListener("click", unblockAllSeats);
+routeChart.addEventListener("mouseover", showRouteTip);
+routeChart.addEventListener("focusin", showRouteTip);
+routeChart.addEventListener("mouseleave", hideTip);
+routeChart.addEventListener("focusout", hideTip);
+revenueChart.addEventListener("mouseover", showRevenueTip);
+revenueChart.addEventListener("focusin", showRevenueTip);
+revenueChart.addEventListener("mouseleave", hideTip);
+revenueChart.addEventListener("focusout", hideTip);
+sampleToggle.addEventListener("change", renderDashboard);
+rangeButtons.forEach(function (button) {
+    button.addEventListener("click", chooseRange);
+});
 seatFlight.addEventListener("change", chooseSeatFlight);
 seatMap.addEventListener("click", toggleSeat);
 scheduleSearch.addEventListener("input", renderSchedules);

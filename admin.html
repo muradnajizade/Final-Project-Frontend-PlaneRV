@@ -18,7 +18,11 @@
                 <img src="assets/img/logo.png" alt="JetWay logo">
             </a>
             <nav class="ad-menu">
-                <button type="button" class="ad-menu-item active" data-section="flights">
+                <button type="button" class="ad-menu-item active" data-section="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span data-i18n="ad.dashboard">Dashboard</span>
+                </button>
+                <button type="button" class="ad-menu-item" data-section="flights">
                     <i class="fa-solid fa-plane-departure"></i>
                     <span data-i18n="ad.flights">Flights</span>
                 </button>
@@ -46,7 +50,7 @@
                 <button type="button" class="ad-burger" id="adBurger" aria-label="Menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
-                <h1 class="ad-page-title" id="adTitle" data-i18n="ad.flights">Flights</h1>
+                <h1 class="ad-page-title" id="adTitle" data-i18n="ad.dashboard">Dashboard</h1>
                 <div class="ad-lang" id="adLang">
                     <button type="button" class="ad-lang-toggle" id="adLangToggle">
                         <span id="adLangCurrent">English</span>
@@ -80,7 +84,59 @@
             </header>
 
             <main class="ad-content" id="adContent">
-                <section class="ad-panel" id="flightsPanel" data-panel="flights">
+                <section class="ad-panel" id="dashboardPanel" data-panel="dashboard">
+                    <div class="ad-dash-head">
+                        <div class="ad-range" id="dashRange">
+                            <button type="button" class="ad-range-btn" data-days="7" data-i18n="db.days7">7 days</button>
+                            <button type="button" class="ad-range-btn active" data-days="30" data-i18n="db.days30">30 days</button>
+                            <button type="button" class="ad-range-btn" data-days="90" data-i18n="db.days90">90 days</button>
+                        </div>
+                        <label class="ad-switch">
+                            <input type="checkbox" id="sampleToggle" checked>
+                            <span class="ad-switch-track"></span>
+                            <span data-i18n="db.sample">Include sample data</span>
+                        </label>
+                    </div>
+                    <div class="ad-kpi-stack" id="dashKpis"></div>
+                    <div class="ad-dash-grid">
+                        <div class="ad-card ad-chart-card wide">
+                            <h3 data-i18n="db.revenueTitle">Revenue over time</h3>
+                            <div id="revenueChart"></div>
+                        </div>
+                        <div class="ad-card ad-chart-card">
+                            <h3 data-i18n="db.routesTitle">Top routes by bookings</h3>
+                            <div id="routeChart"></div>
+                        </div>
+                        <div class="ad-card ad-chart-card">
+                            <h3 data-i18n="db.paxTitle">Passengers by type</h3>
+                            <div id="paxChart"></div>
+                        </div>
+                        <div class="ad-card ad-chart-card wide">
+                            <h3 data-i18n="db.recentTitle">Recent bookings</h3>
+                            <div class="ad-table-wrap">
+                                <table class="ad-table">
+                                    <thead>
+                                        <tr>
+                                            <th data-i18n="db.pnr">PNR</th>
+                                            <th data-i18n="fl.route">Route</th>
+                                            <th data-i18n="db.travellers">Travellers</th>
+                                            <th data-i18n="db.created">Booked</th>
+                                            <th data-i18n="db.total">Total</th>
+                                            <th data-i18n="fl.status">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentRows"></tbody>
+                                </table>
+                            </div>
+                            <div class="ad-empty hidden" id="recentEmpty">
+                                <i class="fa-solid fa-ticket"></i>
+                                <p data-i18n="db.noBookings">No bookings in this period.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ad-tooltip" id="dashTip"></div>
+                </section>
+                <section class="ad-panel hidden" id="flightsPanel" data-panel="flights">
                     <div class="ad-toolbar">
                         <div class="ad-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
