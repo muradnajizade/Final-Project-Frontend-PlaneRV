@@ -752,6 +752,11 @@ function submitSchedule(event) {
 }
 
 function handleScheduleRowClick(event) {
+    const deleteButton = event.target.closest("[data-delete-schedule]");
+    if (deleteButton) {
+        openDeleteModal("schedule", Number(deleteButton.dataset.deleteSchedule));
+        return;
+    }
     const editButton = event.target.closest("[data-edit-schedule]");
     if (editButton) {
         const id = Number(editButton.dataset.editSchedule);
@@ -981,6 +986,15 @@ function showToast(key) {
 }
 
 function fillDeleteText() {
+    if (deletingKind === "schedule") {
+        const schedule = schedules.find(function (item) { return item.id === deletingId; });
+        const flight = schedule ? findFlight(schedule.flightId) : null;
+        deleteTitle.textContent = t("sc.deleteTitle");
+        if (schedule) {
+            deleteText.textContent = t("sc.deleteText", { number: flight ? flight.number : t("sc.unknown") });
+        }
+        return;
+    }
     if (deletingKind === "route") {
         const route = routes.find(function (item) { return item.id === deletingId; });
         deleteTitle.textContent = t("rt.deleteTitle");
@@ -1009,6 +1023,14 @@ function closeDeleteModal() {
 }
 
 function confirmDelete() {
+    if (deletingKind === "schedule") {
+        schedules = schedules.filter(function (schedule) { return schedule.id !== deletingId; });
+        saveSchedules();
+        closeDeleteModal();
+        renderSchedules();
+        showToast("sc.deleted");
+        return;
+    }
     if (deletingKind === "route") {
         routes = routes.filter(function (route) { return route.id !== deletingId; });
         saveRoutes();
