@@ -1136,6 +1136,46 @@ function renderRevenueChart(all) {
     revenueChart.dataset.bins = JSON.stringify(bins);
 }
 
+function renderRouteChart(all) {
+    const list = getPeriodBookings(all, dashDays, 0);
+    const labels = cityLabels[currentLang];
+    const totals = {};
+    list.forEach(function (booking) {
+        const key = booking.flight.from + "-" + booking.flight.to;
+        if (!totals[key]) {
+            totals[key] = { from: booking.flight.from, to: booking.flight.to, bookings: 0, revenue: 0 };
+        }
+        totals[key].bookings += 1;
+        totals[key].revenue += booking.fares.total;
+    });
+    const top = Object.keys(totals).map(function (key) { return totals[key]; }).sort(function (a, b) { return b.bookings - a.bookings; }).slice(0, 5);
+    if (top.length === 0) {
+        routeChart.innerHTML = '<p class="ad-chart-empty">' + t("db.noBookings") + "</p>";
+        return;
+    }
+    const max = top[0].bookings;
+    let html = '<ul class="ad-hbars">';
+    top.forEach(function (item) {
+        const name = (labels[item.from] || item.from) + " → " + (labels[item.to] || item.to);
+        const label = name + ": " + item.bookings + " " + t("db.bookings").toLowerCase() + ", " + formatMoney(item.revenue);
+        html += '<li class="ad-hbar" tabindex="0" aria-label="' + label + '" data-tip="' + name + "|" + item.bookings + "|" + item.revenue + '">' +
+            '<span class="ad-hbar-name">' + name + "</span>" +
+            '<span class="ad-hbar-track"><span class="ad-hbar-fill" style="width:' + (item.bookings / max * 100) + '%"></span></span>' +
+            '<span class="ad-hbar-value">' + item.bookings + "</span></li>";
+    });
+    routeChart.innerHTML = html + "</ul>";
+}
+
+function showRouteTip(event) {
+    const row = event.target.closest(".ad-hbar");
+    if (!row) {
+        return;
+    }
+    const parts = row.dataset.tip.split("|");
+    const box = row.getBoundingClientRect();
+    showTip("<strong>" + parts[0] + "</strong><span>" + t("db.bookings") + ": " + parts[1] + "</span><span>" + t("db.revenue") + ": " + formatMoney(Number(parts[2])) + "</span>", box.left + box.width / 2, box.top);
+}
+
 function showTip(html, x, y) {
     dashTip.innerHTML = html;
     dashTip.classList.add("show");
@@ -1167,6 +1207,7 @@ function renderDashboard() {
     const all = getDashBookings();
     renderKpis(all);
     renderRevenueChart(all);
+    renderRouteChart(all);
 }
 
 function chooseRange(event) {
@@ -1810,6 +1851,10 @@ scheduleForm.addEventListener("submit", submitSchedule);
 scheduleRows.addEventListener("click", handleScheduleRowClick);
 feeForm.addEventListener("submit", submitFees);
 unblockAllBtn.addEventListener("click", unblockAllSeats);
+routeChart.addEventListener("mouseover", showRouteTip);
+routeChart.addEventListener("focusin", showRouteTip);
+routeChart.addEventListener("mouseleave", hideTip);
+routeChart.addEventListener("focusout", hideTip);
 revenueChart.addEventListener("mouseover", showRevenueTip);
 revenueChart.addEventListener("focusin", showRevenueTip);
 revenueChart.addEventListener("mouseleave", hideTip);

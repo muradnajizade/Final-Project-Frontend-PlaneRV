@@ -1362,3 +1362,61 @@ button {
     font-size: 13px;
     color: var(--white);
 }
+
+.ad-hbars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    list-style: none;
+}
+
+.ad-hbar {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    outline: none;
+}
+
+.ad-hbar:focus-visible {
+    box-shadow: 0 0 0 2px var(--blue);
+}
+
+.ad-hbar-name {
+    overflow: hidden;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--text);
+}
+
+.ad-hbar-track {
+    height: 14px;
+    border-radius: 0 4px 4px 0;
+}
+
+.ad-hbar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--chart-1);
+}
+
+.ad-hbar:hover .ad-hbar-fill {
+    opacity: 0.8;
+}
+
+.ad-hbar-value {
+    font-weight: 800;
+    text-align: right;
+    color: var(--navy);
+}
+
+.ad-chart-empty {
+    padding: 28px 0;
+    font-size: 14px;
+    text-align: center;
+    color: var(--muted);
+}
