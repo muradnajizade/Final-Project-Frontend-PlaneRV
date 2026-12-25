@@ -80,7 +80,7 @@ const translations = {
         "fl.errPrice": "Enter a price greater than 0.",
         "fl.errSame": "Origin and destination cannot be the same.",
         "fl.deleteTitle": "Delete flight?",
-        "fl.deleteText": "Flight {number} ({from} → {to}) will be removed permanently.",
+        "fl.deleteText": "Flight {number} ({from} → {to}) and its schedules will be removed permanently.",
         "fl.added": "Flight added.",
         "fl.updated": "Flight updated.",
         "fl.deleted": "Flight deleted."
@@ -166,7 +166,7 @@ const translations = {
         "fl.errPrice": "0-dan böyük qiymət daxil edin.",
         "fl.errSame": "Haradan və Hara eyni ola bilməz.",
         "fl.deleteTitle": "Reys silinsin?",
-        "fl.deleteText": "Reys {number} ({from} → {to}) həmişəlik silinəcək.",
+        "fl.deleteText": "Reys {number} ({from} → {to}) və onun cədvəlləri həmişəlik silinəcək.",
         "fl.added": "Reys əlavə edildi.",
         "fl.updated": "Reys yeniləndi.",
         "fl.deleted": "Reys silindi."
@@ -252,7 +252,7 @@ const translations = {
         "fl.errPrice": "Введите цену больше 0.",
         "fl.errSame": "Пункты вылета и прилёта не могут совпадать.",
         "fl.deleteTitle": "Удалить рейс?",
-        "fl.deleteText": "Рейс {number} ({from} → {to}) будет удалён безвозвратно.",
+        "fl.deleteText": "Рейс {number} ({from} → {to}) и его расписания будут удалены безвозвратно.",
         "fl.added": "Рейс добавлен.",
         "fl.updated": "Рейс обновлён.",
         "fl.deleted": "Рейс удалён."
@@ -1040,9 +1040,12 @@ function confirmDelete() {
         return;
     }
     flights = flights.filter(function (flight) { return flight.id !== deletingId; });
+    schedules = schedules.filter(function (schedule) { return schedule.flightId !== deletingId; });
     saveFlights();
+    saveSchedules();
     closeDeleteModal();
     renderFlights();
+    renderSchedules();
     showToast("fl.deleted");
 }
 
