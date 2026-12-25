@@ -22,6 +22,10 @@
                     <i class="fa-solid fa-plane-departure"></i>
                     <span data-i18n="ad.flights">Flights</span>
                 </button>
+                <button type="button" class="ad-menu-item" data-section="routes">
+                    <i class="fa-solid fa-route"></i>
+                    <span data-i18n="ad.routes">Routes</span>
+                </button>
             </nav>
             <a href="home.html" class="ad-back">
                 <i class="fa-solid fa-arrow-left"></i>
@@ -68,7 +72,7 @@
             </header>
 
             <main class="ad-content" id="adContent">
-                <section class="ad-panel" id="flightsPanel">
+                <section class="ad-panel" id="flightsPanel" data-panel="flights">
                     <div class="ad-toolbar">
                         <div class="ad-search">
                             <i class="fa-solid fa-magnifying-glass"></i>
@@ -107,6 +111,7 @@
                         </div>
                     </div>
                 </section>
+                <section class="ad-panel hidden" id="routesPanel" data-panel="routes"></section>
             </main>
         </div>
     </div>

@@ -3,6 +3,7 @@ const translations = {
         "ad.flights": "Flights",
         "ad.back": "Back to website",
         "ad.admin": "Admin",
+        "ad.routes": "Routes",
         "fl.number": "Flight",
         "fl.airline": "Airline",
         "fl.route": "Route",
@@ -39,6 +40,7 @@ const translations = {
         "ad.flights": "Reyslər",
         "ad.back": "Sayta qayıt",
         "ad.admin": "Admin",
+        "ad.routes": "Marşrutlar",
         "fl.number": "Reys",
         "fl.airline": "Aviaşirkət",
         "fl.route": "Marşrut",
@@ -75,6 +77,7 @@ const translations = {
         "ad.flights": "Рейсы",
         "ad.back": "Назад на сайт",
         "ad.admin": "Админ",
+        "ad.routes": "Маршруты",
         "fl.number": "Рейс",
         "fl.airline": "Авиакомпания",
         "fl.route": "Маршрут",
@@ -134,6 +137,9 @@ const fTo = document.getElementById("fTo");
 const fAircraft = document.getElementById("fAircraft");
 const fPrice = document.getElementById("fPrice");
 const fStatus = document.getElementById("fStatus");
+const menuItems = document.querySelectorAll(".ad-menu-item");
+const adTitle = document.getElementById("adTitle");
+const adPanels = document.querySelectorAll(".ad-panel");
 const adSidebar = document.getElementById("adSidebar");
 const adBackdrop = document.getElementById("adBackdrop");
 const adBurger = document.getElementById("adBurger");
@@ -460,6 +466,26 @@ langToggle.addEventListener("click", toggleLangMenu);
 document.addEventListener("click", closeLangMenu);
 langOptions.forEach(function (option) {
     option.addEventListener("click", chooseLanguage);
+});
+
+function showSection(name) {
+    menuItems.forEach(function (item) {
+        item.classList.toggle("active", item.dataset.section === name);
+    });
+    adPanels.forEach(function (panel) {
+        panel.classList.toggle("hidden", panel.dataset.panel !== name);
+    });
+    adTitle.dataset.i18n = "ad." + name;
+    adTitle.textContent = t("ad." + name);
+}
+
+function chooseSection(event) {
+    showSection(event.currentTarget.dataset.section);
+    closeSidebar();
+}
+
+menuItems.forEach(function (item) {
+    item.addEventListener("click", chooseSection);
 });
 
 function toggleSidebar() {
