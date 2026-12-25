@@ -49,8 +49,8 @@ const translations = {
         "pd.terms": "I agree to the Terms of Service and Privacy Policy",
         "pd.summary": "Booking summary",
         "pd.passengers": "Passengers",
-        "pd.confirm": "Confirm booking",
-        "pd.noPayment": "No payment is taken. Your seats are reserved right away.",
+        "pd.confirm": "Continue to payment",
+        "pd.noPayment": "Nothing is charged yet. You will pay securely on the next step.",
         "pd.adult": "Adult {n}",
         "pd.child": "Child {n}",
         "pd.infant": "Infant {n}",
@@ -133,8 +133,8 @@ const translations = {
         "pd.terms": "İstifadə şərtləri və Məxfilik siyasəti ilə razıyam",
         "pd.summary": "Rezervasiya xülasəsi",
         "pd.passengers": "Sərnişinlər",
-        "pd.confirm": "Rezervasiyanı təsdiqlə",
-        "pd.noPayment": "Ödəniş tutulmur. Yerləriniz dərhal rezerv olunur.",
+        "pd.confirm": "Ödənişə keç",
+        "pd.noPayment": "Hələ heç nə tutulmur. Ödənişi növbəti addımda edəcəksiniz.",
         "pd.adult": "Böyük {n}",
         "pd.child": "Uşaq {n}",
         "pd.infant": "Körpə {n}",
@@ -217,8 +217,8 @@ const translations = {
         "pd.terms": "Я согласен с Условиями использования и Политикой конфиденциальности",
         "pd.summary": "Итог бронирования",
         "pd.passengers": "Пассажиры",
-        "pd.confirm": "Подтвердить бронирование",
-        "pd.noPayment": "Оплата не взимается. Места бронируются сразу.",
+        "pd.confirm": "Перейти к оплате",
+        "pd.noPayment": "Пока ничего не списывается. Вы оплатите на следующем шаге.",
         "pd.adult": "Взрослый {n}",
         "pd.child": "Ребёнок {n}",
         "pd.infant": "Младенец {n}",
@@ -925,45 +925,19 @@ function checkTerms(input) {
     return true;
 }
 
-function loadBookings() {
+function savePending(booking) {
     try {
-        return JSON.parse(localStorage.getItem("jetwayBookings")) || [];
-    } catch (error) {
-        return [];
-    }
-}
-
-function saveBooking(booking) {
-    const list = loadBookings();
-    list.push(booking);
-    try {
-        localStorage.setItem("jetwayBookings", JSON.stringify(list));
+        sessionStorage.setItem("jetwayPending", JSON.stringify({ booking: booking, query: window.location.search }));
     } catch (error) {
         return;
     }
 }
 
-function generatePnr() {
-    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    const used = loadBookings().map(function (booking) {
-        return booking.pnr;
-    });
-    let pnr = "";
-    do {
-        pnr = "";
-        for (let i = 0; i < 6; i++) {
-            pnr += letters.charAt(Math.floor(Math.random() * letters.length));
-        }
-    } while (used.includes(pnr));
-    return pnr;
-}
-
 function collectBooking() {
     const fares = calculateFares();
     return {
-        pnr: generatePnr(),
         createdAt: new Date().toISOString(),
-        status: "confirmed",
+        status: "pending",
         flight: {
             number: flightInfo.number,
             airline: flightInfo.airline,
@@ -1018,9 +992,8 @@ function submitBooking(event) {
         bookingForm.querySelector(".invalid").scrollIntoView({ behavior: "smooth", block: "center" });
         return;
     }
-    const booking = collectBooking();
-    saveBooking(booking);
-    window.location.href = "confirmation.html?pnr=" + booking.pnr;
+    savePending(collectBooking());
+    window.location.href = "payment.html";
 }
 
 bookingForm.addEventListener("submit", submitBooking);
