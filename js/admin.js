@@ -396,6 +396,15 @@ const feeForm = document.getElementById("feeForm");
 const feePreferred = document.getElementById("feePreferred");
 const feeLegroom = document.getElementById("feeLegroom");
 const unblockAllBtn = document.getElementById("unblockAllBtn");
+const dashKpis = document.getElementById("dashKpis");
+const revenueChart = document.getElementById("revenueChart");
+const routeChart = document.getElementById("routeChart");
+const paxChart = document.getElementById("paxChart");
+const recentRows = document.getElementById("recentRows");
+const recentEmpty = document.getElementById("recentEmpty");
+const dashTip = document.getElementById("dashTip");
+const sampleToggle = document.getElementById("sampleToggle");
+const rangeButtons = document.querySelectorAll(".ad-range-btn");
 const flightSearch = document.getElementById("flightSearch");
 const flightFilter = document.getElementById("flightFilter");
 const addFlightBtn = document.getElementById("addFlightBtn");
@@ -862,6 +871,114 @@ function toggleSeat(event) {
     saveSeatData();
     button.classList.toggle("blocked", index === -1);
     renderSeatSummary(entry);
+}
+
+const dayMs = 24 * 60 * 60 * 1000;
+const sampleRoutes = [
+    { to: "IST", number: "JW 101", price: 150, weight: 28 },
+    { to: "DXB", number: "GS 212", price: 330, weight: 18 },
+    { to: "TBS", number: "CW 305", price: 95, weight: 14 },
+    { to: "LHR", number: "JW 640", price: 520, weight: 12 },
+    { to: "AYT", number: "AJ 520", price: 210, weight: 10 },
+    { to: "DOH", number: "GS 733", price: 380, weight: 8 },
+    { to: "ALA", number: "SR 410", price: 260, weight: 5 }
+];
+
+let dashDays = 30;
+
+function createSeeded(seed) {
+    let value = seed;
+    return function () {
+        value = (value * 1664525 + 1013904223) % 4294967296;
+        return value / 4294967296;
+    };
+}
+
+function pickWeighted(random) {
+    const total = sampleRoutes.reduce(function (sum, route) { return sum + route.weight; }, 0);
+    let point = random() * total;
+    for (let i = 0; i < sampleRoutes.length; i++) {
+        point -= sampleRoutes[i].weight;
+        if (point <= 0) {
+            return sampleRoutes[i];
+        }
+    }
+    return sampleRoutes[0];
+}
+
+function buildSampleBookings() {
+    const random = createSeeded(20261225);
+    const list = [];
+    const now = Date.now();
+    const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    for (let back = 190; back >= 0; back--) {
+        const perDay = Math.floor(random() * (2 + (190 - back) / 70)) + (random() < 0.5 ? 1 : 0);
+        for (let i = 0; i < perDay; i++) {
+            const route = pickWeighted(random);
+            const adults = 1 + Math.floor(random() * 3);
+            const children = random() < 0.25 ? 1 : 0;
+            const infants = random() < 0.1 ? 1 : 0;
+            const seatFee = Math.floor(random() * 7) * 10;
+            const fare = adults * route.price + children * route.price * 0.75 + infants * route.price * 0.1;
+            let pnr = "";
+            for (let k = 0; k < 6; k++) {
+                pnr += letters[Math.floor(random() * letters.length)];
+            }
+            const created = new Date(now - back * dayMs - Math.floor(random() * dayMs));
+            const departure = new Date(created.getTime() + (3 + Math.floor(random() * 40)) * dayMs);
+            list.push({
+                pnr: pnr,
+                createdAt: created.toISOString(),
+                status: "confirmed",
+                sample: true,
+                flight: { number: route.number, airline: "JetWay Air", from: "GYD", to: route.to, date: departure.toISOString().slice(0, 10), dep: "09:00", arr: "12:00", stops: 0 },
+                counts: { adults: adults, children: children, infants: infants },
+                fares: { total: Math.round(fare + seatFee) }
+            });
+        }
+    }
+    return list;
+}
+
+function loadSampleBookings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayAdminSampleBookings"));
+        if (Array.isArray(saved) && saved.length > 0) {
+            return saved;
+        }
+    } catch (error) {
+        return buildSampleBookings();
+    }
+    const built = buildSampleBookings();
+    try {
+        localStorage.setItem("jetwayAdminSampleBookings", JSON.stringify(built));
+    } catch (error) {
+        return built;
+    }
+    return built;
+}
+
+function loadRealBookings() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("jetwayBookings"));
+        return Array.isArray(saved) ? saved : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function getDashBookings() {
+    const list = loadRealBookings();
+    return sampleToggle.checked ? list.concat(loadSampleBookings()) : list;
+}
+
+function getPeriodBookings(list, days, offset) {
+    const end = Date.now() - offset * days * dayMs;
+    const start = end - days * dayMs;
+    return list.filter(function (booking) {
+        const time = new Date(booking.createdAt).getTime();
+        return time > start && time <= end;
+    });
 }
 
 function setFeeError(name, key) {
